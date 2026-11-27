@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="CHRIST ZONE - Premium Shopping">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="christzone">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>CHRIST ZONE</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+  <!-- Razorpay Checkout Integration -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- Razorpay JavaScript Bridge -->
+  <script>
+    window.openRazorpayCheckout = function (
+      key,
+      amount,
+      currency,
+      orderId,
+      merchantName
+    ) {
+      return new Promise((resolve) => {
+        let settled = false;
+
+        function finish(result) {
+          if (settled) return;
+          settled = true;
+          resolve(JSON.stringify(result));
+        }
+
+        const options = {
+          key: key,
+          amount: amount,
+          currency: currency,
+          name: merchantName,
+          description: "CHRIST ZONE Order",
+          order_id: orderId,
+
+          theme: {
+            color: "#800020"
+          },
+
+          handler: function (response) {
+            finish({
+              status: "success",
+              razorpay_payment_id:
+                response.razorpay_payment_id,
+              razorpay_order_id:
+                response.razorpay_order_id,
+              razorpay_signature:
+                response.razorpay_signature
+            });
+          },
+
+          modal: {
+            ondismiss: function () {
+              finish({
+                status: "dismissed",
+                message: "Payment checkout was closed."
+              });
+            }
+          }
+        };
+
+        const checkout = new Razorpay(options);
+
+        checkout.on("payment.failed", function (response) {
+          finish({
+            status: "failed",
+            message:
+              response.error.description || "Payment failed."
+          });
+        });
+
+        checkout.open();
+      });
+    };
+  </script>
+
+  <!-- Flutter Bootstrap -->
+  <script src="flutter_bootstrap.js" async></script>
+
+</body>
+</html>
