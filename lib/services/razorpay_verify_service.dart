@@ -22,11 +22,7 @@ class RazorpayVerifyService {
       RazorpayVerifyService._internal();
 
   late final http.Client _client;
-
-  // ============================================
   // VERIFY RAZORPAY PAYMENT
-  // ============================================
-
   Future<RazorpayVerifyModel> verifyPayment({
     required int orderId,
     required String paymentId,

@@ -11,9 +11,6 @@ class ProductVariantService {
 
   ProductVariantService({http.Client? client})
       : _client = client ?? http.Client();
-
-  /// Fetch all variants belonging to a particular product.
-  /// GET /api/store/products/{productId}/variants/
   Future<List<ProductVariantModel>> fetchVariants(
     int productId,
   ) async {
@@ -65,9 +62,6 @@ print('=======================================');
       throw Exception('Error fetching product variants: $e');
     }
   }
-
-  /// Fetch one individual variant by variant ID.
-  /// GET /api/store/variants/{variantId}/
   Future<ProductVariantModel> fetchVariantDetails(
     int variantId,
   ) async {

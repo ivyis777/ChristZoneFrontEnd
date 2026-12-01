@@ -4,8 +4,6 @@ import 'package:flutter/foundation.dart';
 import '../product/product_details_page.dart';
 import '/services/wishlist_service.dart';
 import '../../../data/models/product_model.dart';
-
-/// App-wide wishlist state connected to the backend.
 class WishlistManager extends ChangeNotifier {
   WishlistManager._();
 
@@ -22,7 +20,6 @@ class WishlistManager extends ChangeNotifier {
   bool isLoading = false;
   String? errorMessage;
 
-  /// Check using both product ID and variant ID.
   bool contains(ShopProduct product) {
     if (product.productId == null) return false;
 
@@ -48,39 +45,29 @@ class WishlistManager extends ChangeNotifier {
     );
   }
 
-  /// Convert backend wishlist entry into ShopProduct.
   ShopProduct _toShopProduct(Map<String, dynamic> entry) {
-    // Authenticated response: product is nested.
-    // Guest response: product fields are at the root.
     final productJson = entry['product'] is Map
         ? Map<String, dynamic>.from(entry['product'] as Map)
         : entry;
 
     final product = ProductModel.fromJson(productJson);
-
-    // Variant can be null when the base product was saved.
     final variantJson = entry['variant'] is Map
         ? Map<String, dynamic>.from(entry['variant'] as Map)
         : null;
 
     final variantId = _parseId(variantJson?['variant_id']);
     final variantName = variantJson?['variant_name']?.toString();
-
     final regularPrice = _parsePrice(
       variantJson?['regular_price'],
     );
-
     final discountedPrice = _parsePrice(
       variantJson?['discounted_price'],
     );
-
     final hasVariantDiscount = regularPrice != null &&
         discountedPrice != null &&
         discountedPrice < regularPrice;
-
     final variantPrice = discountedPrice ?? regularPrice;
 
-    // Prefer the selected variant's image.
     String image = product.imageUrl ?? '';
 
     final variantImages = variantJson?['product_images'];
@@ -93,9 +80,7 @@ class WishlistManager extends ChangeNotifier {
       }
     }
 
-    // Use the variant price when available.
     final price = variantPrice ?? product.displayPrice;
-
     return ShopProduct(
       productId: product.id,
       variantId: variantId,
@@ -120,8 +105,6 @@ class WishlistManager extends ChangeNotifier {
           : const {},
     );
   }
-
-  /// GET: Load wishlist entries from backend.
   Future<void> fetchWishlist() async {
     isLoading = true;
     errorMessage = null;
@@ -198,8 +181,6 @@ class WishlistManager extends ChangeNotifier {
       await add(product);
     }
   }
-
-  /// Clear wishlist by deleting each entry individually.
   Future<void> clear() async {
     final products = List<ShopProduct>.from(_items);
 

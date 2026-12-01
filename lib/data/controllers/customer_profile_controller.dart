@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../../core/storage/localstorageconstants.dart';
 import '../models/customer_profile_model.dart';
 import '/services/customer_profile_service.dart';
-import '../../data/controllers/login_controller.dart';
 
 class CustomerProfileController extends ChangeNotifier {
   CustomerProfileController._();
@@ -62,8 +61,7 @@ class CustomerProfileController extends ChangeNotifier {
     }
   }
 
-  // UPDATE CUSTOMER PROFILE
- 
+
 Future<bool> updateProfile({
   String? firstName,
   String? lastName,
@@ -105,8 +103,6 @@ Future<bool> updateProfile({
   }
 }
 
-
-  // UPLOAD PROFILE PICTURE
   Future<bool> uploadProfilePicture({
     required Uint8List imageBytes,
     required String fileName,
@@ -141,8 +137,6 @@ Future<bool> updateProfile({
       notifyListeners();
     }
   }
-
-  // CLEAR MESSAGES
   void clearMessages() {
     errorMessage = null;
     successMessage = null;

@@ -9,16 +9,9 @@ import '../data/models/promotion_model.dart';
 import '../../core/constants/app_url.dart';
 class HomeService {
 
-
   final http.Client _client;
-
   HomeService({http.Client? client})
       : _client = client ?? http.Client();
-
-  // --------------------------------------------------
-  // FETCH CATEGORIES
-  // --------------------------------------------------
-
   Future<List<CategoryModel>> fetchCategories() async {
     final uri = Uri.parse(AppUrl.categories);
 
@@ -48,11 +41,6 @@ class HomeService {
 
     return categories;
   }
-
-  // --------------------------------------------------
-  // FETCH FEATURED PRODUCTS
-  // --------------------------------------------------
-
   Future<List<ProductModel>> fetchFeaturedProducts() async {
     final uri = Uri.parse(AppUrl.products);
 
@@ -81,10 +69,6 @@ class HomeService {
 
     return products;
   }
-
-  // --------------------------------------------------
-  // FETCH PROMOTIONS
-  // --------------------------------------------------
 
   Future<List<PromotionModel>> fetchPromotions() async {
     final uri = Uri.parse(AppUrl.promotions);
@@ -116,10 +100,6 @@ class HomeService {
     return promotions;
   }
 
-  // --------------------------------------------------
-  // JSON RESPONSE HELPERS
-  // --------------------------------------------------
-
   dynamic _decodeResponse(String body) {
     try {
       return jsonDecode(body);
@@ -147,19 +127,10 @@ class HomeService {
       'Unexpected API response format. Expected a list of records.',
     );
   }
-
-  // --------------------------------------------------
-  // DISPOSE
-  // --------------------------------------------------
-
   void dispose() {
     _client.close();
   }
 }
-
-// --------------------------------------------------
-// API EXCEPTION
-// --------------------------------------------------
 
 class HomeApiException implements Exception {
   final String message;

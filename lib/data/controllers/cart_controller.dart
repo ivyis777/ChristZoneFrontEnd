@@ -6,9 +6,7 @@ import '/services/cart_service.dart';
 
 class CartController extends ChangeNotifier {
   CartController._();
-
   static final CartController instance = CartController._();
-
   final CartService _service = CartService.instance;
 
   CartModel? cart;
@@ -190,7 +188,6 @@ class CartController extends ChangeNotifier {
     successMessage = null;
     notifyListeners();
   }
-
   String _cleanError(Object error) {
     return error.toString().replaceFirst('Exception: ', '');
   }

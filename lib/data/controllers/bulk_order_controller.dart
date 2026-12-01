@@ -7,8 +7,7 @@ import '../../services/bulk_order_service.dart';
 class BulkOrderController extends ChangeNotifier {
   BulkOrderController._();
 
-  static final BulkOrderController instance =
-      BulkOrderController._();
+  static final BulkOrderController instance = BulkOrderController._();
 
   final BulkOrderService _service = BulkOrderService();
 

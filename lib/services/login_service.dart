@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/browser_client.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/constants/app_url.dart';
@@ -18,11 +19,17 @@ class RegistrationValidationException implements Exception {
 }
 
 class LoginService {
-  LoginService._();
+  LoginService._() {
+    if (kIsWeb) {
+      _client = BrowserClient()..withCredentials = true;
+    } else {
+      _client = http.Client();
+    }
+  }
 
   static final LoginService instance = LoginService._();
 
-  final http.Client _client = http.Client();
+  late final http.Client _client;
 
   Future<Map<String, dynamic>> login({
     required String email,
@@ -88,6 +95,7 @@ class LoginService {
     String? firstName,
     String? lastName,
     required String email,
+    required String mobile,
     required String password,
     required String confirmPassword,
   }) async {
@@ -95,6 +103,7 @@ class LoginService {
       final Map<String, dynamic> body = {
         'username': username.trim(),
         'email': email.trim(),
+        'mobile': mobile.trim(),
         'password': password,
         'confirm_password': confirmPassword,
       };
@@ -145,6 +154,80 @@ class LoginService {
     } catch (e) {
       debugPrint('Register API Error: $e');
       rethrow;
+    }
+  }
+  Future<Map<String, dynamic>> forgotPassword({
+    required String email,
+  }) async {
+    try {
+      final response = await _client.post(
+        Uri.parse(AppUrl.forgotPassword),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({
+          'email': email.trim(),
+        }),
+      );
+
+      debugPrint('Forgot Password Status: ${response.statusCode}');
+      debugPrint('Forgot Password Response: ${response.body}');
+
+      final decoded = _decodeResponse(response);
+      if (response.statusCode == 200 && decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+
+      throw Exception(_getErrorMessage(decoded));
+    } catch (e) {
+      debugPrint('Forgot Password API Error: $e');
+      rethrow;
+    }
+  }
+  Future<Map<String, dynamic>> resetPassword({
+    required String email,
+    required String otp,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    try {
+      final response = await _client.post(
+        Uri.parse(AppUrl.resetPassword),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({
+          'email': email.trim(),
+          'otp': otp.trim(),
+          'new_password': newPassword,
+          'confirm_password': confirmPassword,
+        }),
+      );
+
+      debugPrint('Reset Password Status: ${response.statusCode}');
+      debugPrint('Reset Password Response: ${response.body}');
+
+      final decoded = _decodeResponse(response);
+      if (response.statusCode == 200 && decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+
+      throw Exception(_getErrorMessage(decoded));
+    } catch (e) {
+      debugPrint('Reset Password API Error: $e');
+      rethrow;
+    }
+  }
+
+  dynamic _decodeResponse(http.Response response) {
+    try {
+      return jsonDecode(response.body);
+    } on FormatException {
+      throw Exception(
+        'Server returned an invalid response (HTTP ${response.statusCode}).',
+      );
     }
   }
 

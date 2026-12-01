@@ -262,7 +262,7 @@ class ChristZoneFooter extends StatelessWidget {
             runSpacing: 10,
             children: const [
               Text(
-                '© 2026 CHRIST ZONE. All rights reserved.',
+                '© 2026 KAMAS SUPPLIES PRIVATE LIMITED . All rightskam reserved.',
                 style: TextStyle(color: Colors.white60, fontSize: 11),
               ),
               Text(

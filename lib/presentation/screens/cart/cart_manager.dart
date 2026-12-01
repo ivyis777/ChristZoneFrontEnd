@@ -82,4 +82,4 @@ class CartManager extends ChangeNotifier {
     _items.clear();
     notifyListeners();
   }
-}
+ }

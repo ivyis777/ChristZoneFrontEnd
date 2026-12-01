@@ -23,8 +23,6 @@ class ProductVariantModel {
     this.productImages = const [],
     required this.isActive,
   });
-
-  // Final price displayed to the customer
   double get displayPrice {
     return discountedPrice != null &&
             discountedPrice! < regularPrice

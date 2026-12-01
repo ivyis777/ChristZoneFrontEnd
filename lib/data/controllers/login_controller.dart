@@ -19,9 +19,6 @@ class LoginController extends ChangeNotifier {
   String? accessToken;
   String? refreshToken;
   Map<String, dynamic>? user;
-
-  /// Unique ID of the currently logged-in user.
-  /// Supports common backend/JWT field names.
   String? get currentUserId {
     final id = user?['id'] ?? user?['user_id'] ?? user?['pk'];
     final value = id?.toString();
@@ -203,6 +200,7 @@ class LoginController extends ChangeNotifier {
     String? firstName,
     String? lastName,
     required String email,
+    required String mobile,
     required String password,
     required String confirmPassword,
   }) async {
@@ -219,6 +217,7 @@ class LoginController extends ChangeNotifier {
         firstName: firstName,
         lastName: lastName,
         email: email,
+        mobile: mobile,
         password: password,
         confirmPassword: confirmPassword,
       );
@@ -331,6 +330,80 @@ class LoginController extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
+  }
+
+  // --------------------------------------------------
+  // PASSWORD RESET
+  // These methods are separate from registration email OTP.
+  // --------------------------------------------------
+
+  bool isPasswordResetLoading = false;
+  String? passwordResetErrorMessage;
+  String? passwordResetSuccessMessage;
+
+  /// Requests a password-reset OTP using the registered email.
+  /// Backend intentionally returns a generic message for privacy.
+  Future<bool> forgotPassword({required String email}) async {
+    isPasswordResetLoading = true;
+    passwordResetErrorMessage = null;
+    passwordResetSuccessMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await _service.forgotPassword(email: email.trim());
+      passwordResetSuccessMessage =
+          response['message']?.toString() ??
+          'If the account exists, a password reset OTP will be sent.';
+      return true;
+    } catch (e) {
+      passwordResetErrorMessage =
+          e.toString().replaceFirst('Exception: ', '');
+      debugPrint('Forgot Password Controller Error: $e');
+      return false;
+    } finally {
+      isPasswordResetLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Verifies the reset OTP and changes the password in one API request.
+  Future<bool> resetPassword({
+    required String email,
+    required String otp,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    isPasswordResetLoading = true;
+    passwordResetErrorMessage = null;
+    passwordResetSuccessMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await _service.resetPassword(
+        email: email.trim(),
+        otp: otp.trim(),
+        newPassword: newPassword,
+        confirmPassword: confirmPassword,
+      );
+      passwordResetSuccessMessage =
+          response['message']?.toString() ??
+          'Password reset successfully. Please log in.';
+      return true;
+    } catch (e) {
+      passwordResetErrorMessage =
+          e.toString().replaceFirst('Exception: ', '');
+      debugPrint('Reset Password Controller Error: $e');
+      return false;
+    } finally {
+      isPasswordResetLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void clearPasswordResetMessages() {
+    passwordResetErrorMessage = null;
+    passwordResetSuccessMessage = null;
+    notifyListeners();
   }
 
   /// LOGOUT

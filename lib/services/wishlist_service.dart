@@ -10,12 +10,8 @@ class WishlistService {
   WishlistService._();
 
   static final WishlistService instance = WishlistService._();
-
-  // Preserve guest session cookies.
   final BrowserClient _client = BrowserClient()
     ..withCredentials = true;
-
-  /// GET: Fetch wishlist entries, including product and variant details.
   Future<List<Map<String, dynamic>>> fetchWishlist() async {
     try {
       final response = await _client.get(
@@ -53,8 +49,6 @@ class WishlistService {
       rethrow;
     }
   }
-
-  /// POST: Add a product or a specific variant to wishlist.
   Future<bool> addToWishlist({
     required int productId,
     int? variantId,
@@ -95,7 +89,6 @@ class WishlistService {
     }
   }
 
-  /// DELETE: Remove a product or a specific variant.
   Future<bool> removeFromWishlist({
     required int productId,
     int? variantId,

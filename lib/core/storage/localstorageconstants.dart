@@ -1,9 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Centralized secure storage for authentication tokens.
-///
-/// Use this class from login and API services instead of storing tokens
-/// separately in multiple places.
 class LocalStorage {
   static const String _accessTokenKey = 'access_token';
   static const String _refreshTokenKey = 'refresh_token';
@@ -11,10 +7,7 @@ class LocalStorage {
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
 
   /// Save both tokens after a successful login.
-  static Future<void> saveTokens({
-    required String accessToken,
-    required String refreshToken,
-  }) async {
+  static Future<void> saveTokens({ required String accessToken, required String refreshToken,}) async {
     await _storage.write(
       key: _accessTokenKey,
       value: accessToken,

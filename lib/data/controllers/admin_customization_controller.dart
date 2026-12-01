@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../models/admin_customization_model.dart';
@@ -7,8 +6,7 @@ import '/services/admin_customization_service.dart';
 class AdminCustomizationController extends ChangeNotifier {
   AdminCustomizationController._();
 
-  static final AdminCustomizationController instance =
-      AdminCustomizationController._();
+  static final AdminCustomizationController instance =AdminCustomizationController._();
 
   final AdminCustomizationService _service = AdminCustomizationService();
 
@@ -39,7 +37,6 @@ class AdminCustomizationController extends ChangeNotifier {
 
     try {
       final response = await _service.fetchEnquiries();
-
       _enquiries = response
           .map(AdminCustomizationEnquiryModel.fromJson)
           .toList();
@@ -47,11 +44,9 @@ class AdminCustomizationController extends ChangeNotifier {
       _enquiries.sort((a, b) {
         final aDate = a.createdAt;
         final bDate = b.createdAt;
-
         if (aDate == null && bDate == null) return 0;
         if (aDate == null) return 1;
         if (bDate == null) return -1;
-
         return bDate.compareTo(aDate);
       });
 
@@ -65,7 +60,6 @@ class AdminCustomizationController extends ChangeNotifier {
     }
   }
 
-  /// Saves quotation amount and admin notes.
   Future<bool> updateQuotationPrice({
     required int enquiryId,
     required String quotedPrice,
@@ -88,7 +82,6 @@ class AdminCustomizationController extends ChangeNotifier {
 
       final savedPrice =
           (response['quoted_price'] ?? quotedPrice).toString().trim();
-
       final savedNotes =
           (response['admin_notes'] ?? adminNotes).toString().trim();
 
@@ -97,7 +90,6 @@ class AdminCustomizationController extends ChangeNotifier {
 
       if (index != -1) {
         final old = _enquiries[index];
-
         _enquiries[index] = AdminCustomizationEnquiryModel(
           enquiryId: old.enquiryId,
           userId: old.userId,
@@ -113,12 +105,17 @@ class AdminCustomizationController extends ChangeNotifier {
           createdAt: old.createdAt,
           quotedPrice: savedPrice,
           adminNotes: savedNotes,
+          orderId: old.orderId,
+          paymentStatus: old.paymentStatus,
+          razorpayOrderId: old.razorpayOrderId,
+          razorpayPaymentId: old.razorpayPaymentId,
+          paymentAmount: old.paymentAmount,
+          paidAt: old.paidAt,
         );
       }
 
       _successMessage = response['message']?.toString() ??
           'Quotation and admin notes saved successfully.';
-
       return true;
     } catch (error) {
       _errorMessage = _cleanError(error);

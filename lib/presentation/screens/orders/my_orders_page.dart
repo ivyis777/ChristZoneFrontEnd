@@ -10,12 +10,11 @@ import '../../../data/controllers/bulk_order_controller.dart';
 import '../../../data/models/bulk_order_model.dart';
 import '../../../core/constants/app_url.dart';
 import '../../../data/models/order_model.dart';
-import '../../../data/models/customization_enquiry_model.dart';
 import '../widgets/appbar.dart';
 import '../../../data/controllers/razorpay_controller.dart';
 import '../../../data/controllers/razorpay_verify_controller.dart';
 import '../../../services/razorpay_web_checkout.dart';
-
+import '../../../data/models/customization_enquiry_model.dart';
 class MyOrdersPage extends StatefulWidget {
   final VoidCallback? onHomeTap;
   final VoidCallback? onShopTap;
@@ -72,8 +71,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       if (!mounted) return;
       controller.fetchOrders();
       bulkOrderController.fetchMyBulkEnquiries(forceRefresh: true);
-
-      // Always fetch the latest customization enquiries from the API.
       customizationController.fetchMyEnquiries(
         forceRefresh: true,
       );
@@ -88,8 +85,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
         children: [
           ChristZoneAppBar(
             activePage: 'Orders',
-            // Keep missing callbacks null so ChristZoneAppBar can use
-            // its centralized default navigation.
             onHomeTap: widget.onHomeTap,
             onShopTap: widget.onShopTap,
             onBulkOrdersTap: widget.onBulkOrdersTap,
@@ -134,24 +129,10 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                               const SizedBox(height: 28),
                               AnimatedBuilder(
                                 animation: bulkOrderController,
-                                builder: (context, _) => _buildBulkEnquiries(),
-                              ),
-                              AnimatedBuilder(
-                                animation: customizationController,
-                                builder: (context, _) =>
-                                    _buildCustomizationEnquiries(),
-                              ),
-                              AnimatedBuilder(
-                                animation: bulkOrderController,
                                 builder: (context, _) => AnimatedBuilder(
                                   animation: customizationController,
                                   builder: (context, _) => Obx(
-                                    () => _buildOrderContent(
-                                      isMobile,
-                                      hasOtherEnquiries:
-                                          bulkOrderController.myEnquiries.isNotEmpty ||
-                                          customizationController.myEnquiries.isNotEmpty,
-                                    ),
+                                    () => _buildRecentOrders(isMobile),
                                   ),
                                 ),
                               ),
@@ -169,11 +150,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       ),
     );
   }
-
-  // ============================================
-  // BULK / CUSTOMIZATION RAZORPAY PAYMENT
-  // ============================================
-
   Future<void> _processEnquiryPayment({
     required int enquiryId,
     required String paymentType,
@@ -219,17 +195,9 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       if (!mounted) return;
 
       if (paymentResponse['status']?.toString() != 'success') {
-        final message = paymentResponse['message']?.toString();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              message ??
-                  (paymentResponse['status'] == 'dismissed'
-                      ? 'Payment checkout was closed.'
-                      : 'Payment failed. Please try again.'),
-            ),
-            backgroundColor: Colors.orange,
-          ),
+        await _showPaymentResultDialog(
+          success: false,
+          paymentType: paymentType,
         );
         return;
       }
@@ -263,13 +231,12 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       }
 
       // 5. Show success only after backend verification succeeds.
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Payment successful!'),
-          backgroundColor: Colors.green,
-          duration: Duration(seconds: 3),
-        ),
+      await _showPaymentResultDialog(
+        success: true,
+        paymentType: paymentType,
       );
+
+      if (!mounted) return;
 
       // 6. Refresh only the enquiry category that was paid.
       if (paymentType == 'bulk') {
@@ -284,13 +251,10 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
-          backgroundColor: Colors.red,
-        ),
+      await _showPaymentResultDialog(
+        success: false,
+        paymentType: paymentType,
+        message: e.toString().replaceFirst('Exception: ', ''),
       );
     } finally {
       if (mounted) {
@@ -299,6 +263,71 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
         });
       }
     }
+  }
+
+  Future<void> _showPaymentResultDialog({
+    required bool success,
+    required String paymentType,
+    String? message,
+  }) async {
+    if (!mounted) return;
+
+    final paymentLabel = paymentType == 'bulk'
+        ? 'Bulk order'
+        : 'Customization order';
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        icon: Icon(
+          success ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+          color: success ? Colors.green : Colors.red,
+          size: 54,
+        ),
+        title: Text(
+          success ? 'Payment Successful!' : 'Payment Failed',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: colours.deepBurgundy,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          success
+              ? 'Your payment for the $paymentLabel has been confirmed. Your order is placed successfully.'
+              : 'Your payment could not be completed. Please try again.'
+                  '${message != null && message.isNotEmpty ? '\\n\\n$message' : ''}',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: colours.muted,
+            height: 1.45,
+          ),
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colours.burgundy,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 28,
+                vertical: 12,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(success ? 'OK' : 'TRY AGAIN'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildPageHeader(bool isMobile) {
@@ -344,8 +373,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       ],
     );
   }
-
-
   Widget _buildSectionHeader({
     required IconData icon,
     required String title,
@@ -443,8 +470,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
         onPressed: () => bulkOrderController.fetchMyBulkEnquiries(forceRefresh: true),
       );
     }
-
-    // Hide this category completely when the customer has no bulk enquiries.
     if (enquiries.isEmpty) return const SizedBox.shrink();
 
     return Column(
@@ -483,12 +508,11 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       enquiry.country,
       enquiry.pincode,
     ].where((part) => part.trim().isNotEmpty).join(', ');
-
-    // Quotation availability and payment status are separate.
-    // The backend changes status from 'quoted' to 'paid' after payment,
-    // but the quoted amount must remain visible.
     final normalizedStatus = enquiry.status.trim().toLowerCase();
-    final isPaid = normalizedStatus == 'paid';
+    final normalizedPaymentStatus = enquiry.paymentStatus.trim().toLowerCase();
+    final isPaid = normalizedStatus == 'paid' ||
+        normalizedPaymentStatus == 'success' ||
+        normalizedPaymentStatus == 'paid';
     final hasQuotation =
         enquiry.quotedPrice != null && enquiry.quotedPrice! > 0;
 
@@ -512,7 +536,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ENQUIRY HEADER
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -629,7 +652,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
 
           const SizedBox(height: 4),
 
-          // CUSTOMER DETAILS
           if (enquiry.name.trim().isNotEmpty)
             _bulkDetailLine('CUSTOMER', enquiry.name),
           if (enquiry.phone.trim().isNotEmpty)
@@ -640,8 +662,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
             _bulkDetailLine('ADDRESS', address),
 
           const SizedBox(height: 16),
-
-          // CUSTOMER REQUIREMENTS
           const Text(
             'YOUR REQUIREMENTS',
             style: TextStyle(
@@ -663,7 +683,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
             ),
           ),
 
-          // ADMIN NOTES
           if (enquiry.adminNotes != null &&
               enquiry.adminNotes!.trim().isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -703,7 +722,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
             ),
           ],
 
-          // QUOTATION
           const SizedBox(height: 16),
           Container(
             width: double.infinity,
@@ -751,6 +769,11 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
             ),
           ),
 
+          if (isPaid) ...[
+            const SizedBox(height: 12),
+            _buildBulkPaymentDetails(enquiry),
+          ],
+
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -778,7 +801,6 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
             ],
           ),
 
-          // Show PAY NOW only after the admin has provided a valid quotation.
           if (hasQuotation && !isPaid) ...[
             const SizedBox(height: 16),
             SizedBox(
@@ -848,6 +870,17 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
         foreground = Colors.blue.shade800;
         label = _capitalize(normalized);
         break;
+      case 'payment_failed':
+  background = Colors.red.withOpacity(0.10);
+  foreground = Colors.red.shade800;
+  label = 'Payment Failed';
+  break;
+
+case 'payment_pending':
+  background = colours.gold.withOpacity(0.15);
+  foreground = colours.deepBurgundy;
+  label = 'Payment Pending';
+  break;
       case 'shipped':
         background = Colors.teal.withOpacity(0.10);
         foreground = Colors.teal.shade800;
@@ -943,6 +976,63 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
     );
   }
 
+  Widget _buildBulkPaymentDetails(MyBulkOrderEnquiryModel enquiry) {
+    final paidAt = enquiry.paidAt;
+    final paymentAmount = enquiry.paymentAmount;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F7F1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.green.withOpacity(0.20)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.verified_rounded, color: Colors.green, size: 17),
+              const SizedBox(width: 7),
+              const Text(
+                'PAYMENT PAID',
+                style: TextStyle(
+                  color: Color(0xFF24633B),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+          if (enquiry.orderId != null) ...[
+            const SizedBox(height: 10),
+            _bulkDetailLine('ORDER ID', enquiry.orderId.toString()),
+          ],
+          if (paymentAmount != null) ...[
+            const SizedBox(height: 4),
+            _bulkDetailLine('PAID AMOUNT', _currency(paymentAmount)),
+          ],
+          if (enquiry.razorpayOrderId?.trim().isNotEmpty == true) ...[
+            const SizedBox(height: 4),
+            _bulkDetailLine('RAZORPAY ORDER', enquiry.razorpayOrderId!),
+          ],
+          if (enquiry.razorpayPaymentId?.trim().isNotEmpty == true) ...[
+            const SizedBox(height: 4),
+            _bulkDetailLine('PAYMENT ID', enquiry.razorpayPaymentId!),
+          ],
+          if (paidAt != null) ...[
+            const SizedBox(height: 4),
+            _bulkDetailLine('PAID DATE', _formatIstDate(paidAt)),
+            const SizedBox(height: 4),
+            _bulkDetailLine('PAID TIME (IST)', _formatIstTime(paidAt)),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildCustomizationEnquiries() {
     final enquiries = customizationController.myEnquiries;
 
@@ -996,7 +1086,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
     final isPaying = _processingPayments.contains(paymentKey);
 
     // Keep quotation availability separate from payment status.
-    final isPaid = enquiry.status.trim().toLowerCase() == 'paid';
+    final isPaid = enquiry.paymentStatus.trim().toLowerCase() == 'success';
     final hasQuotation =
         enquiry.quotedPrice != null && enquiry.quotedPrice! > 0;
 
@@ -1222,6 +1312,10 @@ if (enquiry.adminNotes != null &&
               ],
             ),
           ),
+          if (isPaid) ...[
+            const SizedBox(height: 12),
+            _buildCustomizationPaymentDetails(enquiry),
+          ],
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1293,49 +1387,163 @@ if (enquiry.adminNotes != null &&
   }
 
 
-  Widget _buildOrderContent(
-    bool isMobile, {
-    required bool hasOtherEnquiries,
-  }) {
-    if (controller.isLoading.value &&
-        controller.orders.isEmpty) {
-      return _buildLoading();
+  Widget _buildCustomizationPaymentDetails(
+    CustomerCustomizationEnquiry enquiry,
+  ) {
+    final paidAt = enquiry.paidAt;
+    final paymentAmount = enquiry.paymentAmount;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F7F1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.green.withOpacity(0.20)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.verified_rounded, color: Colors.green, size: 17),
+              const SizedBox(width: 7),
+              const Text(
+                'PAYMENT PAID',
+                style: TextStyle(
+                  color: Color(0xFF24633B),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+          if (enquiry.orderId != null) ...[
+            const SizedBox(height: 10),
+            _bulkDetailLine('ORDER ID', enquiry.orderId.toString()),
+          ],
+          if (paymentAmount != null) ...[
+            const SizedBox(height: 4),
+            _bulkDetailLine('PAID AMOUNT', _currency(paymentAmount)),
+          ],
+          if (paidAt != null) ...[
+            const SizedBox(height: 4),
+            _bulkDetailLine('PAID DATE', _formatIstDate(paidAt)),
+            const SizedBox(height: 4),
+            _bulkDetailLine('PAID TIME (IST)', _formatIstTime(paidAt)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _formatIstDate(DateTime utcDate) {
+    final ist = utcDate.toUtc().add(const Duration(hours: 5, minutes: 30));
+    final day = ist.day.toString().padLeft(2, '0');
+    final month = ist.month.toString().padLeft(2, '0');
+    return '$day/$month/${ist.year}';
+  }
+
+  String _formatIstTime(DateTime utcDate) {
+    final ist = utcDate.toUtc().add(const Duration(hours: 5, minutes: 30));
+    final hour = ist.hour % 12 == 0 ? 12 : ist.hour % 12;
+    final minute = ist.minute.toString().padLeft(2, '0');
+    final period = ist.hour >= 12 ? 'PM' : 'AM';
+    return '$hour:$minute $period';
+  }
+  Widget _buildRecentOrders(bool isMobile) {
+    final recentItems = <_RecentOrderEntry>[
+      ...controller.orders.map(
+        (order) => _RecentOrderEntry.regular(order),
+      ),
+      ...bulkOrderController.myEnquiries.map(
+        (enquiry) => _RecentOrderEntry.bulk(enquiry),
+      ),
+      ...customizationController.myEnquiries.map(
+        (enquiry) => _RecentOrderEntry.customization(enquiry),
+      ),
+    ];
+
+    recentItems.sort((a, b) {
+      final aDate = a.createdAt;
+      final bDate = b.createdAt;
+      if (aDate == null && bDate == null) return 0;
+      if (aDate == null) return 1;
+      if (bDate == null) return -1;
+      return bDate.compareTo(aDate);
+    });
+
+    final isLoading = controller.isLoading.value ||
+        bulkOrderController.isLoadingMyEnquiries ||
+        customizationController.isFetching;
+
+    final hasError = controller.errorMessage.value.isNotEmpty ||
+        bulkOrderController.myEnquiriesError != null ||
+        customizationController.fetchErrorMessage != null;
+
+    if (recentItems.isEmpty && isLoading) return _buildLoading();
+
+    if (recentItems.isEmpty && hasError) {
+      return _buildMessageCard(
+        icon: Icons.wifi_off_outlined,
+        title: 'Unable to load your orders',
+        description: controller.errorMessage.value.isNotEmpty
+            ? controller.errorMessage.value
+            : bulkOrderController.myEnquiriesError ??
+                customizationController.fetchErrorMessage ??
+                'Please try again.',
+        buttonText: 'Try Again',
+        onPressed: () async {
+          await Future.wait([
+            controller.refreshOrders(),
+            bulkOrderController.fetchMyBulkEnquiries(forceRefresh: true),
+            customizationController.fetchMyEnquiries(forceRefresh: true),
+          ]);
+        },
+      );
     }
 
-    if (controller.errorMessage.value.isNotEmpty &&
-        controller.orders.isEmpty) {
-      return _buildError();
-    }
-
-    if (controller.orders.isEmpty) {
-      // Show the overall empty state only when all three order categories are empty.
-      return hasOtherEnquiries
-          ? const SizedBox.shrink()
-          : _buildEmptyOrders();
-    }
+    if (recentItems.isEmpty) return _buildEmptyOrders();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionHeader(
           icon: Icons.receipt_long_outlined,
-          title: 'Regular Orders',
-          subtitle: 'Your purchased products and order details.',
-          count: controller.orders.length,
-          countLabel: controller.orders.length == 1 ? 'order' : 'orders',
+          title: 'Recent Orders',
+          subtitle: 'All your purchases and enquiries, newest first.',
+          count: recentItems.length,
+          countLabel: recentItems.length == 1 ? 'order' : 'orders',
         ),
-
-        ...controller.orders.map(
-          (order) => Padding(
+        ...recentItems.map((entry) {
+          Widget card;
+          switch (entry.type) {
+            case _RecentOrderType.regular:
+              card = _buildOrderCard(entry.regularOrder!, isMobile);
+              break;
+            case _RecentOrderType.bulk:
+              card = _buildBulkEnquiryCard(entry.bulkEnquiry!);
+              break;
+            case _RecentOrderType.customization:
+              card = _buildCustomizationEnquiryCard(
+                entry.customizationEnquiry!,
+              );
+              break;
+          }
+          return Padding(
             padding: const EdgeInsets.only(bottom: 18),
-            child: _buildOrderCard(order, isMobile),
-          ),
-        ),
-
-        if (controller.isRefreshing.value)
+            child: card,
+          );
+        }),
+        if (controller.isRefreshing.value ||
+            bulkOrderController.isLoadingMyEnquiries ||
+            customizationController.isFetching)
           const Padding(
             padding: EdgeInsets.all(12),
-            child: CircularProgressIndicator(),
+            child: Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           ),
       ],
     );
@@ -1398,7 +1606,18 @@ if (enquiry.adminNotes != null &&
                   ),
                 ),
                 const SizedBox(width: 8),
-                _buildOrderStatusBadge(order.orderStatus),
+                _buildOrderStatusBadge(
+  order.orderStatus.toLowerCase() == 'cancelled'
+      ? 'cancelled'
+      : order.orderStatus.toLowerCase() == 'pending'
+          ? order.paymentStatus == 'failed'
+              ? 'payment_failed'
+              : 'payment_pending'
+          : order.orderStatus.toLowerCase() == 'paid' &&
+                  order.paymentStatus == 'success'
+              ? 'paid'
+              : order.orderStatus,
+),
               ],
             ),
           ),
@@ -1442,14 +1661,14 @@ if (enquiry.adminNotes != null &&
                       const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
-                        child: _buildDetailsButton(order),
+                        child: _buildDetailsButton(order, context),
                       ),
                     ],
                   )
                 : Row(
                     children: [
                       Expanded(child: _buildTotal(order)),
-                      _buildDetailsButton(order),
+                      _buildDetailsButton(order, context),
                     ],
                   ),
           ),
@@ -1615,12 +1834,17 @@ if (enquiry.adminNotes != null &&
   // ============================================
 
  
-Widget _buildDetailsButton(OrderModel order) {
+Widget _buildDetailsButton(
+  OrderModel order,
+  BuildContext context,
+) {
   return OutlinedButton(
     onPressed: () {
-      Get.to(
-        () => OrderDetailsPage(
-          orderId: order.orderId,
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => OrderDetailsPage(
+            orderId: order.orderId,
+          ),
         ),
       );
     },
@@ -1644,68 +1868,6 @@ Widget _buildDetailsButton(OrderModel order) {
   );
 }
 
-
-  // ============================================
-  // ORDER STATUS
-  // ============================================
-
-  // Widget _buildStatusBadge(String status) {
-  //   final normalized = status.toLowerCase();
-
-  //   Color background;
-  //   Color foreground;
-
-  //   switch (normalized) {
-  //     case 'confirmed':
-  //       background = Colors.green.withOpacity(0.10);
-  //       foreground = Colors.green.shade800;
-  //       break;
-
-  //     case 'shipped':
-  //       background = Colors.blue.withOpacity(0.10);
-  //       foreground = Colors.blue.shade800;
-  //       break;
-
-  //     case 'delivered':
-  //       background = Colors.teal.withOpacity(0.10);
-  //       foreground = Colors.teal.shade800;
-  //       break;
-
-  //     case 'cancelled':
-  //       background = Colors.red.withOpacity(0.10);
-  //       foreground = Colors.red.shade800;
-  //       break;
-
-  //     case 'pending':
-  //     default:
-  //       background = colours.gold.withOpacity(0.15);
-  //       foreground = colours.deepBurgundy;
-  //   }
-
-  //   return Container(
-  //     padding: const EdgeInsets.symmetric(
-  //       horizontal: 12,
-  //       vertical: 7,
-  //     ),
-  //     decoration: BoxDecoration(
-  //       color: background,
-  //       borderRadius: BorderRadius.circular(20),
-  //     ),
-  //     child: Text(
-  //       _capitalize(status),
-  //       style: TextStyle(
-  //         color: foreground,
-  //         fontSize: 11,
-  //         fontWeight: FontWeight.w700,
-  //       ),
-  //     ),
-  //   );
-  // }
-
-  // ============================================
-  // LOADING
-  // ============================================
-
   Widget _buildLoading() {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 100),
@@ -1714,11 +1876,7 @@ Widget _buildDetailsButton(OrderModel order) {
       ),
     );
   }
-
-  // ============================================
   // ERROR
-  // ============================================
-
   Widget _buildError() {
     return _buildMessageCard(
       icon: Icons.wifi_off_outlined,
@@ -1728,11 +1886,6 @@ Widget _buildDetailsButton(OrderModel order) {
       onPressed: controller.fetchOrders,
     );
   }
-
-  // ============================================
-  // EMPTY ORDERS
-  // ============================================
-
   Widget _buildEmptyOrders() {
     return _buildMessageCard(
       icon: Icons.shopping_bag_outlined,
@@ -1753,10 +1906,6 @@ Widget _buildDetailsButton(OrderModel order) {
       },
     );
   }
-
-  // ============================================
-  // COMMON MESSAGE CARD
-  // ============================================
 
   Widget _buildMessageCard({
     required IconData icon,
@@ -1848,4 +1997,44 @@ Widget _buildDetailsButton(OrderModel order) {
 
     return '$day/$month/$year';
 }
+}
+
+enum _RecentOrderType { regular, bulk, customization }
+
+class _RecentOrderEntry {
+  final _RecentOrderType type;
+  final DateTime? createdAt;
+  final OrderModel? regularOrder;
+  final MyBulkOrderEnquiryModel? bulkEnquiry;
+  final CustomerCustomizationEnquiry? customizationEnquiry;
+
+  const _RecentOrderEntry._({
+    required this.type,
+    required this.createdAt,
+    this.regularOrder,
+    this.bulkEnquiry,
+    this.customizationEnquiry,
+  });
+
+  factory _RecentOrderEntry.regular(OrderModel order) =>
+      _RecentOrderEntry._(
+        type: _RecentOrderType.regular,
+        createdAt: order.createdAt,
+        regularOrder: order,
+      );
+
+  factory _RecentOrderEntry.bulk(MyBulkOrderEnquiryModel enquiry) =>
+      _RecentOrderEntry._(
+        type: _RecentOrderType.bulk,
+        createdAt: enquiry.createdAt,
+        bulkEnquiry: enquiry,
+      );
+
+  factory _RecentOrderEntry.customization(
+    CustomerCustomizationEnquiry enquiry,
+  ) => _RecentOrderEntry._(
+        type: _RecentOrderType.customization,
+        createdAt: enquiry.createdAt,
+        customizationEnquiry: enquiry,
+      );
 }

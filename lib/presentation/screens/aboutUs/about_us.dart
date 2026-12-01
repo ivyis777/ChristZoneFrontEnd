@@ -19,7 +19,6 @@ class _ChristZoneAboutUsPageState extends State<ChristZoneAboutUsPage>
     with SingleTickerProviderStateMixin {
   static const Color paleBlue = Color(0xFFE5F0F3);
   late final AnimationController _ambientController;
-
   @override
   void initState() {
     super.initState();
@@ -28,13 +27,11 @@ class _ChristZoneAboutUsPageState extends State<ChristZoneAboutUsPage>
       duration: const Duration(seconds: 7),
     )..repeat(reverse: true);
   }
-
   @override
   void dispose() {
     _ambientController.dispose();
     super.dispose();
   }
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -44,65 +41,69 @@ class _ChristZoneAboutUsPageState extends State<ChristZoneAboutUsPage>
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: colours.cream,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            ChristZoneAppBar(
-              activePage: 'About Us',
-              onHomeTap: () => Navigator.of(context).popUntil(
-                (route) => route.isFirst,
-              ),
-              onShopTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ShopPage(),
-                ),
-              ),
-              onBulkOrdersTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ChristZoneBulkOrdersPage(),
-                ),
-              ),
-              // This is already the About Us page, so do not push it again.
-              onAboutUsTap: () {},
-              onContactUsTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ChristZoneContactUsPage(),
-                ),
-              ),
-              onWishlistTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const WishlistPage(),
-                ),
-              ),
-              onCartTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const CartScreen(),
-                ),
-              ),
-              onSearchSubmitted: (_) => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ShopPage(),
-                ),
+      body: Column(
+        children: [
+          ChristZoneAppBar(
+            activePage: 'About Us',
+            onHomeTap: () => Navigator.of(context).popUntil(
+              (route) => route.isFirst,
+            ),
+            onShopTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ShopPage(),
               ),
             ),
-            _buildHero(context),
-            _buildIntroduction(context),
-            _buildCollectionSection(context),
-            _buildMarketplaceStory(context),
-            _buildFounderSection(context),
-            _buildValuesSection(context),
-            _buildClosingSection(context),
-            ChristZoneFooter(
-              onLinkTap: (label) =>
-                  _showMessage('$label page will be connected later.'),
+            onBulkOrdersTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ChristZoneBulkOrdersPage(),
+              ),
             ),
-          ],
-        ),
+            onAboutUsTap: () {},
+            onContactUsTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ChristZoneContactUsPage(),
+              ),
+            ),
+            onWishlistTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const WishlistPage(),
+              ),
+            ),
+            onCartTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CartScreen(),
+              ),
+            ),
+            onSearchSubmitted: (_) => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ShopPage(),
+              ),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  _buildHero(context),
+                  _buildIntroduction(context),
+                  _buildCollectionSection(context),
+                  _buildMarketplaceStory(context),
+                  _buildFounderSection(context),
+                  _buildValuesSection(context),
+                  _buildClosingSection(context),
+                  ChristZoneFooter(
+                    onLinkTap: (label) =>
+                        _showMessage('$label page will be connected later.'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -299,7 +300,6 @@ class _ChristZoneAboutUsPageState extends State<ChristZoneAboutUsPage>
       ],
     );
   }
-
   Widget _heroVisual(bool compact, double t) {
     return Transform.translate(
       offset: Offset(0, compact ? -5 * t : -9 * t),

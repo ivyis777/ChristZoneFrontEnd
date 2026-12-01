@@ -43,14 +43,11 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
     if (mounted) setState(() {});
   }
 
-  bool _isQuoted(AdminBulkOrderEnquiryModel item) =>
-      item.quotedPrice != null && item.quotedPrice! > 0;
+  bool _isQuoted(AdminBulkOrderEnquiryModel item) => item.quotedPrice != null && item.quotedPrice! > 0;
 
-  int get _pendingCount =>
-      _controller.adminEnquiries.where((item) => !_isQuoted(item)).length;
+  int get _pendingCount => _controller.adminEnquiries.where((item) => !_isQuoted(item)).length;
 
-  int get _quotedCount =>
-      _controller.adminEnquiries.where(_isQuoted).length;
+  int get _quotedCount =>  _controller.adminEnquiries.where(_isQuoted).length;
 
   List<AdminBulkOrderEnquiryModel> get _filteredEnquiries {
     final query = _searchController.text.trim().toLowerCase();
@@ -126,6 +123,24 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
   Widget _buildTopBar(bool compact) {
     return Row(
       children: [
+        // Return to the previous admin screen.
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: _surface,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: _border),
+          ),
+          child: IconButton(
+            tooltip: 'Go back',
+            padding: EdgeInsets.zero,
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_back_rounded, size: 20),
+            color: colours.burgundy,
+          ),
+        ),
+        const SizedBox(width: 12),
         Container(
           width: 44,
           height: 44,
@@ -387,11 +402,9 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
           },
         ),
         const SizedBox(height: 18),
-        if (_controller.adminEnquiriesError != null &&
-            _controller.adminEnquiries.isEmpty)
+        if (_controller.adminEnquiriesError != null &&  _controller.adminEnquiries.isEmpty)
           _buildErrorState(_controller.adminEnquiriesError!)
-        else if (_controller.isLoadingAdminEnquiries &&
-            _controller.adminEnquiries.isEmpty)
+        else if (_controller.isLoadingAdminEnquiries &&  _controller.adminEnquiries.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 70),
             child: Center(
@@ -524,124 +537,225 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxWidth < 650;
-            final image = _productImage(firstProduct, size: 76);
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => _showEnquiryDetails(item),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 600;
+              final image = _productImage(firstProduct, size: 76);
 
-            final details = Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        'ENQUIRY #${item.enquiryId}',
-                        style: const TextStyle(
-                          color: colours.gold,
-                          fontSize: 9,
-                          letterSpacing: 1,
-                          fontWeight: FontWeight.w900,
+              final details = Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'ENQUIRY #${item.enquiryId}',
+                          style: const TextStyle(
+                            color: colours.gold,
+                            fontSize: 9,
+                            letterSpacing: 1,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                      ),
-                      _statusChip(quoted),
-                    ],
-                  ),
-                  const SizedBox(height: 7),
-                  Text(
-                    firstProduct?.productName.isNotEmpty == true
-                        ? firstProduct!.productName
-                        : '${item.products.length} requested product(s)',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: colours.burgundy,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                        _statusChip(quoted),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    '${item.name}  •  ${_formatDate(item.createdAt)}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: colours.muted,
-                      fontSize: 10,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${item.products.length} product(s) requested',
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (item.comment.trim().isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 7),
                     Text(
-                      item.comment,
+                      firstProduct?.productName.isNotEmpty == true
+                          ? firstProduct!.productName
+                          : '${item.products.length} requested product(s)',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: _ink,
-                        fontSize: 11,
-                        height: 1.5,
+                        color: colours.burgundy,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  ],
-                ],
-              ),
-            );
-
-            final quotation = _cardBottom(item, quoted);
-
-            if (compact) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      image,
-                      const SizedBox(width: 13),
-                      details,
+                    const SizedBox(height: 5),
+                    Text(
+                      '${item.name}  •  ${_formatDate(item.createdAt)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: colours.muted,
+                        fontSize: 10,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    _paymentInfo(item),
+                    if (item.comment.trim().isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        item.comment,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: _ink,
+                          fontSize: 11,
+                          height: 1.5,
+                        ),
+                      ),
                     ],
-                  ),
-                  const SizedBox(height: 14),
-                  quotation,
+                  ],
+                ),
+              );
+
+              if (compact) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        image,
+                        const SizedBox(width: 13),
+                        details,
+                      ],
+                    ),
+                    const SizedBox(height: 13),
+                    _cardBottom(item, quoted, fullWidth: true),
+                  ],
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  image,
+                  const SizedBox(width: 17),
+                  details,
+                  const SizedBox(width: 16),
+                  _cardBottom(item, quoted),
                 ],
               );
-            }
-
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                image,
-                const SizedBox(width: 17),
-                details,
-                const SizedBox(width: 16),
-                quotation,
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );
   }
 
-  Widget _cardBottom(AdminBulkOrderEnquiryModel item, bool quoted) {
-    return SizedBox(
-      width: 190,
+  Widget _paymentInfo(AdminBulkOrderEnquiryModel item) {
+    final status = item.paymentStatus.toLowerCase();
+    final paid = status == 'success';
+    final failed = status == 'failed';
+    final label = paid
+        ? 'PAID'
+        : failed
+            ? 'PAYMENT FAILED'
+            : 'PAYMENT PENDING';
+    final color = paid
+        ? const Color(0xFF34734D)
+        : failed
+            ? const Color(0xFFB33A4A)
+            : const Color(0xFF9A5B31);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: color.withOpacity(.055),
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: color.withOpacity(.18)),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 5,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'ORDER ID: ${item.orderId?.toString() ?? '—'}',
+                style: const TextStyle(
+                  color: colours.burgundy,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 8,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: .5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (item.paymentAmount != null) ...[
+            const SizedBox(height: 5),
+            Text(
+              'Payment amount: ${_currency(item.paymentAmount!)}',
+              style: const TextStyle(
+                color: colours.deepBurgundy,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          if (paid && item.paidAt != null) ...[
+            const SizedBox(height: 5),
+            Text(
+              'Paid: ${_formatIstDate(item.paidAt)} • ${_formatIstTime(item.paidAt)} IST',
+              style: const TextStyle(
+                color: colours.muted,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _formatIstDate(DateTime? date) {
+    if (date == null) return '—';
+    final ist = date.toUtc().add(const Duration(hours: 5, minutes: 30));
+    final day = ist.day.toString().padLeft(2, '0');
+    final month = ist.month.toString().padLeft(2, '0');
+    return '$day/$month/${ist.year}';
+  }
+
+  String _formatIstTime(DateTime? date) {
+    if (date == null) return '—';
+    final ist = date.toUtc().add(const Duration(hours: 5, minutes: 30));
+    final hour = ist.hour % 12 == 0 ? 12 : ist.hour % 12;
+    final minute = ist.minute.toString().padLeft(2, '0');
+    final period = ist.hour >= 12 ? 'PM' : 'AM';
+    return '$hour:$minute $period';
+  }
+
+  Widget _cardBottom(
+    AdminBulkOrderEnquiryModel item,
+    bool quoted, {
+    bool fullWidth = false,
+  }) {
+    return SizedBox(
+      width: fullWidth ? double.infinity : 185,
+      child: Column(
+        crossAxisAlignment:
+            fullWidth ? CrossAxisAlignment.stretch : CrossAxisAlignment.end,
         children: [
           if (quoted) ...[
             const Text(
@@ -658,7 +772,7 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
               _currency(item.quotedPrice!),
               style: const TextStyle(
                 color: colours.burgundy,
-                fontSize: 19,
+                fontSize: 18,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -675,26 +789,22 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
             ),
             const SizedBox(height: 7),
           ],
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => _showEnquiryDetails(item),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: colours.burgundy,
-                side: const BorderSide(color: colours.gold),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5),
-                ),
+          OutlinedButton(
+            onPressed: () => _showEnquiryDetails(item),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colours.burgundy,
+              side: const BorderSide(color: colours.gold),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
               ),
-              child: const Text(
-                'VIEW DETAILS',
-                style: TextStyle(
-                  fontSize: 9,
-                  letterSpacing: .7,
-                  fontWeight: FontWeight.w800,
-                ),
+            ),
+            child: const Text(
+              'VIEW DETAILS',
+              style: TextStyle(
+                fontSize: 9,
+                letterSpacing: .7,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -802,6 +912,54 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                 'Submitted',
                                 _formatDate(item.createdAt),
                               ),
+                              const SizedBox(height: 20),
+                              _sectionTitle(
+                                Icons.payment_outlined,
+                                'PAYMENT INFORMATION',
+                              ),
+                              const SizedBox(height: 10),
+                              _detailRow(
+                                Icons.receipt_long_outlined,
+                                'Order ID',
+                                item.orderId?.toString() ?? 'Not available',
+                              ),
+                              _detailRow(
+                                Icons.payments_outlined,
+                                'Payment status',
+                                item.paymentStatus.toUpperCase(),
+                              ),
+                              if (item.paymentAmount != null)
+                                _detailRow(
+                                  Icons.currency_rupee,
+                                  'Payment amount',
+                                  _currency(item.paymentAmount!),
+                                ),
+                              if (item.razorpayOrderId != null &&
+                                  item.razorpayOrderId!.trim().isNotEmpty)
+                                _detailRow(
+                                  Icons.receipt_outlined,
+                                  'Razorpay order ID',
+                                  item.razorpayOrderId!,
+                                ),
+                              if (item.razorpayPaymentId != null &&
+                                  item.razorpayPaymentId!.trim().isNotEmpty)
+                                _detailRow(
+                                  Icons.verified_outlined,
+                                  'Razorpay payment ID',
+                                  item.razorpayPaymentId!,
+                                ),
+                              if (item.paidAt != null) ...[
+                                _detailRow(
+                                  Icons.calendar_today_outlined,
+                                  'Paid date (IST)',
+                                  _formatIstDate(item.paidAt),
+                                ),
+                                _detailRow(
+                                  Icons.schedule_outlined,
+                                  'Paid time (IST)',
+                                  _formatIstTime(item.paidAt),
+                                ),
+                              ],
                               const SizedBox(height: 19),
                               _sectionTitle(
                                 Icons.shopping_bag_outlined,

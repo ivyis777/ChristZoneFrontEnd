@@ -9,7 +9,6 @@ import '../../core/constants/app_url.dart';
 import '../core/storage/localstorageconstants.dart';
 import '../data/models/cart_model.dart';
 
-/// Handles all cart API requests.
 class CartService {
   CartService._internal() {
     if (kIsWeb) {
@@ -22,11 +21,8 @@ class CartService {
   static final CartService instance = CartService._internal();
 
   late final http.Client _client;
-
-  /// Public headers + optional logged-in customer token.
   Future<Map<String, String>> get _headers async {
     final token = (await LocalStorage.getAccessToken())?.trim();
-
     return {
       'Accept': 'application/json',
       'Content-Type': 'application/json',

@@ -19,7 +19,6 @@ class WishlistPage extends StatefulWidget {
   @override
   State<WishlistPage> createState() => _WishlistPageState();
 }
-
 class _WishlistPageState extends State<WishlistPage> {
   final WishlistManager manager = WishlistManager.instance;
 
@@ -110,79 +109,82 @@ Future<void> _moveToBag(ShopProduct product) async {
 
     return Scaffold(
       backgroundColor: colours.cream,
-      body: AnimatedBuilder(
-        animation: manager,
-        builder: (context, _) {
-          final products = manager.items;
-
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                ChristZoneAppBar(
-                  activePage: 'Wishlist',
-                  onHomeTap: () =>
-                      Navigator.of(context).popUntil((r) => r.isFirst),
-                  onShopTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const ShopPage(),
-                    ),
-                  ),
-                  onWishlistTap: () {},
-                  onCartTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const CartScreen(),
-                    ),
-                  ),
-                  onSearchSubmitted: (query) {
-                    final value = query.trim();
-
-                    if (value.isNotEmpty) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ShopPage(initialSearch: value),
-                        ),
-                      );
-                    }
-                  },
-                ),
-
-                _hero(products.length),
-
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1380),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 18 : 48,
-                        vertical: compact ? 30 : 48,
-                      ),
-                      child: manager.isLoading && products.isEmpty
-                          ? const Padding(
-                              padding: EdgeInsets.all(60),
-                              child: CircularProgressIndicator(
-                                color: colours.burgundy,
-                              ),
-                            )
-                          : manager.errorMessage != null && products.isEmpty
-                              ? _errorState()
-                              : products.isEmpty
-                                  ? _emptyState()
-                                  : _wishlistContent(products),
-                    ),
-                  ),
-                ),
-
-                ChristZoneFooter(
-                  onLinkTap: (label) =>
-                      _message('$label page will be connected later.'),
-                ),
-              ],
+      body: Column(
+        children: [
+          ChristZoneAppBar(
+            activePage: 'Wishlist',
+            onHomeTap: () =>
+                Navigator.of(context).popUntil((r) => r.isFirst),
+            onShopTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ShopPage(),
+              ),
             ),
-          );
-        },
+            onWishlistTap: () {},
+            onCartTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const CartScreen(),
+              ),
+            ),
+            onSearchSubmitted: (query) {
+              final value = query.trim();
+
+              if (value.isNotEmpty) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ShopPage(initialSearch: value),
+                  ),
+                );
+              }
+            },
+          ),
+          Expanded(
+            child: AnimatedBuilder(
+              animation: manager,
+              builder: (context, _) {
+                final products = manager.items;
+
+                return SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      _hero(products.length),
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1380),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 18 : 48,
+                              vertical: compact ? 30 : 48,
+                            ),
+                            child: manager.isLoading && products.isEmpty
+                                ? const Padding(
+                                    padding: EdgeInsets.all(60),
+                                    child: CircularProgressIndicator(
+                                      color: colours.burgundy,
+                                    ),
+                                  )
+                                : manager.errorMessage != null && products.isEmpty
+                                    ? _errorState()
+                                    : products.isEmpty
+                                        ? _emptyState()
+                                        : _wishlistContent(products),
+                          ),
+                        ),
+                      ),
+                      ChristZoneFooter(
+                        onLinkTap: (label) =>
+                            _message('$label page will be connected later.'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

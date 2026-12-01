@@ -13,35 +13,20 @@ class ProductVariantController extends GetxController {
     ProductVariantService? service,
   }) : _service = service ?? ProductVariantService();
 
-  // Variant list
-  final RxList<ProductVariantModel> variants =
-      <ProductVariantModel>[].obs;
+  final RxList<ProductVariantModel> variants =<ProductVariantModel>[].obs;
 
-  // Selected variant
-  final Rxn<ProductVariantModel> selectedVariant =
-      Rxn<ProductVariantModel>();
-
-  // Loading state
+  
+  final Rxn<ProductVariantModel> selectedVariant =Rxn<ProductVariantModel>();
   final RxBool isLoading = false.obs;
-
-  // Error message
   final RxString errorMessage = ''.obs;
-
-  // Currently loaded product ID
   int? _currentProductId;
+  int? get selectedVariantId =>selectedVariant.value?.variantId;
 
-  // Convenient getters
-  int? get selectedVariantId =>
-      selectedVariant.value?.variantId;
+  double get selectedPrice => selectedVariant.value?.displayPrice ?? 0.0;
 
-  double get selectedPrice =>
-      selectedVariant.value?.displayPrice ?? 0.0;
+  String? get selectedVariantName =>selectedVariant.value?.variantName;
 
-  String? get selectedVariantName =>
-      selectedVariant.value?.variantName;
-
-  List<String> get selectedImages =>
-      selectedVariant.value?.productImages ?? [];
+  List<String> get selectedImages =>  selectedVariant.value?.productImages ?? [];
 
   /// Fetch variants for a particular product.
   Future<void> fetchVariants(int productId) async {
@@ -52,7 +37,6 @@ class ProductVariantController extends GetxController {
     _currentProductId = productId;
     isLoading.value = true;
     errorMessage.value = '';
-
     variants.clear();
     selectedVariant.value = null;
 

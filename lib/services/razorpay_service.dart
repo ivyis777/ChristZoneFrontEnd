@@ -22,11 +22,7 @@ class RazorpayService {
       RazorpayService._internal();
 
   late final http.Client _client;
-
-  // ============================================
   // CREATE RAZORPAY ORDER
-  // ============================================
-
   Future<RazorpayOrderModel> createRazorpayOrder(
     int orderId, {
     String? paymentType,
@@ -92,11 +88,6 @@ class RazorpayService {
 
     return result;
   }
-
-  // ============================================
-  // DISPOSE
-  // ============================================
-
   void dispose() {
     _client.close();
   }

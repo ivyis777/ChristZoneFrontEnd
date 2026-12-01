@@ -133,11 +133,6 @@ class _ShopPageState extends State<ShopPage> {
 
     return '';
   }
-
-  // Customisable products are included in All even when the backend
-  // has not assigned store_category / is_shop yet. The Customised filter
-  // shows only products whose is_customizable flag is true.
-  // Normal API categories keep their existing category-based filtering.
   List<ProductModel> get _displayedProducts {
     final selectedFilter = _shopController.selectedFilter.toLowerCase();
 
@@ -154,9 +149,6 @@ class _ShopPageState extends State<ShopPage> {
     if (selectedFilter != 'all') {
       return filtered;
     }
-
-    // Merge customisable products into All without duplicating products
-    // that ShopController already returned.
     final productsById = <int, ProductModel>{
       for (final product in filtered) product.id: product,
     };
@@ -202,79 +194,80 @@ class _ShopPageState extends State<ShopPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: colours.cream,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            ChristZoneAppBar(
-              activePage: 'Shop',
-              onHomeTap: _goHome,
-              onShopTap: () {},
-              onBulkOrdersTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        const ChristZoneBulkOrdersPage(),
+      body: Column(
+        children: [
+          ChristZoneAppBar(
+            activePage: 'Shop',
+            onHomeTap: _goHome,
+            onShopTap: () {},
+            onBulkOrdersTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ChristZoneBulkOrdersPage(),
+                ),
+              );
+            },
+            onAboutUsTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ChristZoneAboutUsPage(),
+                ),
+              );
+            },
+            onContactUsTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ChristZoneContactUsPage(),
+                ),
+              );
+            },
+            onWishlistTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const WishlistPage(),
+                ),
+              );
+            },
+            onCartTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const CartScreen(),
+                ),
+              );
+            },
+            onSearchChanged: (value) {
+              _searchController.text = value;
+              _shopController.setSearch(value);
+            },
+            onSearchSubmitted: (value) {
+              _searchController.text = value;
+              _shopController.setSearch(value);
+            },
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  _buildShopBanner(),
+                  _buildShopContent(),
+                  ChristZoneFooter(
+                    onLinkTap: (label) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            '$label page will be connected later.',
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-              onAboutUsTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        const ChristZoneAboutUsPage(),
-                  ),
-                );
-              },
-              onContactUsTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        const ChristZoneContactUsPage(),
-                  ),
-                );
-              },
-              onWishlistTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const WishlistPage(),
-                  ),
-                );
-              },
-              onCartTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const CartScreen(),
-                  ),
-                );
-              },
-              onSearchChanged: (value) {
-                _searchController.text = value;
-                _shopController.setSearch(value);
-              },
-              onSearchSubmitted: (value) {
-                _searchController.text = value;
-                _shopController.setSearch(value);
-              },
+                ],
+              ),
             ),
-
-            _buildShopBanner(),
-            _buildShopContent(),
-
-            ChristZoneFooter(
-              onLinkTap: (label) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      '$label page will be connected later.',
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -409,8 +402,6 @@ class _ShopPageState extends State<ShopPage> {
       ),
     );
   }
-
-  // SPECIAL FILTERS + DYNAMIC API CATEGORIES
   Widget _buildFilters() {
     final apiCategoryNames = _shopController.categories
         .map((category) => category.name.trim())
@@ -641,7 +632,6 @@ class _ShopPageState extends State<ShopPage> {
     );
   }
 
-  // PRODUCT GRID
   Widget _buildProductGrid() {
     if (_shopController.isLoading ||
         _shopController.isCategoriesLoading) {
@@ -779,7 +769,6 @@ class _ShopPageState extends State<ShopPage> {
       },
     );
   }
-
   Widget _buildErrorState(String message) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 50),
@@ -807,11 +796,6 @@ class _ShopPageState extends State<ShopPage> {
     );
   }
 }
-
-// =======================================================
-// PRODUCT CARD
-// =======================================================
-
 class _ProductCard extends StatefulWidget {
   const _ProductCard({
     required this.product,
@@ -1006,7 +990,6 @@ class _ProductCardState extends State<_ProductCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // IMAGE + PRODUCT BADGE + WISHLIST
                   Expanded(
                     child: Container(
                       width: double.infinity,

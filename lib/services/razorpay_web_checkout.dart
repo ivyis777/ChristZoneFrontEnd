@@ -32,7 +32,6 @@ class RazorpayWebCheckout {
     if (decoded is! Map<String, dynamic>) {
       throw Exception('Invalid Razorpay checkout response.');
     }
-
     return decoded;
   }
 }

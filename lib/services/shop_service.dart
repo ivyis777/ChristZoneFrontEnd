@@ -11,8 +11,6 @@ class ShopService {
 
   ShopService({http.Client? client})
       : _client = client ?? http.Client();
-
-  // FETCH PRODUCTS
   Future<List<ProductModel>> fetchProducts() async {
     final uri = Uri.parse(AppUrl.products);
 
@@ -42,8 +40,6 @@ class ShopService {
         .where((product) => product.isActive)
         .toList();
   }
-
-  // FETCH CATEGORIES
   Future<List<CategoryModel>> fetchCategories() async {
     final uri = Uri.parse(AppUrl.categories);
 
@@ -74,7 +70,6 @@ class ShopService {
         .toList();
   }
 
-  // DECODE JSON
   dynamic _decodeResponse(String body) {
     try {
       return jsonDecode(body);
@@ -82,8 +77,6 @@ class ShopService {
       throw Exception('The server returned invalid JSON.');
     }
   }
-
-  // EXTRACT LIST FROM API RESPONSE
   List<dynamic> _extractList(
     dynamic decoded, {
     required List<String> keys,
@@ -101,8 +94,6 @@ class ShopService {
           break;
         }
       }
-
-      // Handle nested response objects.
       if (data is Map) {
         for (final key in keys) {
           if (data.containsKey(key) && data[key] != null) {

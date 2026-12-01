@@ -4,15 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/constants/app_url.dart';
 import '../core/storage/localstorageconstants.dart';
-import '../data/controllers/login_controller.dart';
 
-/// Handles the admin customisation-enquiry APIs.
-///
-/// Expected location:
-/// lib/data/services/admin_customization_service.dart
-///
-/// The admin list and quotation-update endpoints are proposed in the
-/// backend API reference. Confirm they are deployed before live testing.
 class AdminCustomizationService {
   AdminCustomizationService({http.Client? client})
       : _client = client ?? http.Client();
@@ -31,9 +23,6 @@ Future<Map<String, String>> get _authHeaders async {
     'Authorization': 'Bearer $token',
   };
 }
-
-  /// GET /admin/customization-enquiries/
-  /// Expected response: a JSON array of enquiry objects.
   Future<List<Map<String, dynamic>>> fetchEnquiries() async {
     final response = await _client
         .get(
@@ -63,11 +52,6 @@ Future<Map<String, String>> get _authHeaders async {
       'Unexpected admin enquiries response. Expected a JSON array.',
     );
   }
-
-  /// PATCH /admin/customization-enquiries/{enquiryId}/price/
-  ///
-  /// quotedPrice is the total quotation for the entire enquiry,
-  /// not a per-unit price. Example: "42500.00".
   Future<Map<String, dynamic>> updateQuotationPrice({
     required int enquiryId,
     required String quotedPrice,

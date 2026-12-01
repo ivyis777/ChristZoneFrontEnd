@@ -115,10 +115,7 @@ class CartItemModel {
     );
   }
 
-  // Display price per unit
   double get displayPrice => priceAtAdded ?? 0.0;
-
-  // Display line total
   double get lineTotal => subtotal;
 
   // First available product image
@@ -140,7 +137,6 @@ class CartItemModel {
 }
 
 // Helper functions
-
 int _toInt(dynamic value) {
   if (value is int) return value;
   return int.tryParse(value?.toString() ?? '') ?? 0;

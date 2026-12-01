@@ -18,11 +18,7 @@ class RazorpayController extends GetxController {
 
   final Rxn<RazorpayOrderModel> razorpayOrder =
       Rxn<RazorpayOrderModel>();
-
-  // ============================================
   // CREATE RAZORPAY ORDER
-  // ============================================
-
   Future<bool> createPaymentOrder(
     int orderId, {
     String? paymentType,
@@ -52,10 +48,7 @@ class RazorpayController extends GetxController {
     }
   }
 
-  // ============================================
   // CLEAR PAYMENT ORDER DATA
-  // ============================================
-
   void clearPaymentData() {
     razorpayOrder.value = null;
     errorMessage.value = '';

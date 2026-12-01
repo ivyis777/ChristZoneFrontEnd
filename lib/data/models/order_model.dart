@@ -2,11 +2,18 @@
 class OrderModel {
   final int orderId;
   final int? user;
+  final String? orderNumber;
+  final String? customerEmail;
+  final String? customerName;
+
   final double totalAmount;
   final double appliedDiscount;
   final double taxAmount;
   final double shippingCharge;
   final double finalAmount;
+
+  final int? coupon;
+  final String? couponCode;
 
   final String? razorpayOrderId;
   final String? razorpayPaymentId;
@@ -15,6 +22,7 @@ class OrderModel {
   final String orderStatus;
   final String? paymentProof;
   final String? orderNotes;
+  final String paymentStatus;
 
   final String? shippingAddress;
   final String? billingAddress;
@@ -33,11 +41,17 @@ class OrderModel {
   const OrderModel({
     required this.orderId,
     this.user,
+    this.orderNumber,
+    this.customerEmail,
+    this.customerName,
     required this.totalAmount,
     required this.appliedDiscount,
     required this.taxAmount,
     required this.shippingCharge,
     required this.finalAmount,
+    required this.paymentStatus,
+    this.coupon,
+    this.couponCode,
     this.razorpayOrderId,
     this.razorpayPaymentId,
     this.razorpaySignature,
@@ -60,11 +74,19 @@ class OrderModel {
       orderId: _asInt(json['order_id']),
       user: _asNullableInt(json['user']),
 
+      orderNumber: json['order_number']?.toString(),
+      customerEmail: json['customer_email']?.toString(),
+      customerName: json['customer_name']?.toString(),
+      paymentStatus:
+    json['payment_status']?.toString().toLowerCase() ?? 'pending',
       totalAmount: _asDouble(json['total_amount']),
       appliedDiscount: _asDouble(json['applied_discount']),
       taxAmount: _asDouble(json['tax_amount']),
       shippingCharge: _asDouble(json['shipping_charge']),
       finalAmount: _asDouble(json['final_amount']),
+
+      coupon: _asNullableInt(json['coupon']),
+      couponCode: json['coupon_code']?.toString(),
 
       razorpayOrderId: json['razorpay_order_id']?.toString(),
       razorpayPaymentId: json['razorpay_payment_id']?.toString(),
@@ -83,8 +105,12 @@ class OrderModel {
       isActive: _asBool(json['is_active']),
       adminDescription: json['admin_description']?.toString(),
 
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
-      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
+      createdAt: DateTime.tryParse(
+        json['created_at']?.toString() ?? '',
+      ),
+      updatedAt: DateTime.tryParse(
+        json['updated_at']?.toString() ?? '',
+      ),
 
       items: (json['items'] as List<dynamic>? ?? [])
           .whereType<Map>()
@@ -119,9 +145,7 @@ class OrderModel {
   }
 }
 
-// ============================================
 // ORDER ITEM MODEL
-// ============================================
 
 class OrderItemModel {
   final int orderItemId;
@@ -182,8 +206,12 @@ class OrderItemModel {
       totalPrice: OrderModel._asDouble(json['total_price']),
 
       itemNotes: json['item_notes']?.toString(),
-      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? ''),
-      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
+      createdAt: DateTime.tryParse(
+        json['created_at']?.toString() ?? '',
+      ),
+      updatedAt: DateTime.tryParse(
+        json['updated_at']?.toString() ?? '',
+      ),
     );
   }
 
@@ -197,19 +225,18 @@ class OrderItemModel {
   }
 }
 
-// ============================================
 // CREATE ORDER REQUEST MODEL
-// ============================================
-
 class CreateOrderRequest {
   final String shippingAddress;
   final String billingAddress;
   final String orderNotes;
+  final String? couponCode;
 
   const CreateOrderRequest({
     required this.shippingAddress,
     required this.billingAddress,
     required this.orderNotes,
+    this.couponCode,
   });
 
   Map<String, dynamic> toJson() {
@@ -217,14 +244,13 @@ class CreateOrderRequest {
       'shipping_address': shippingAddress,
       'billing_address': billingAddress,
       'order_notes': orderNotes,
+      if (couponCode != null && couponCode!.trim().isNotEmpty)
+        'coupon_code': couponCode!.trim().toUpperCase(),
     };
   }
 }
 
-
-// ============================================
 // CANCEL ORDER RESPONSE MODEL
-// ============================================
 
 class CancelOrderResponse {
   final String message;
@@ -247,7 +273,9 @@ class CancelOrderResponse {
       orderId: OrderModel._asInt(json['order_id']),
       orderNumber: json['order_number']?.toString(),
       orderStatus: json['order_status']?.toString() ?? '',
-      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? ''),
+      updatedAt: DateTime.tryParse(
+        json['updated_at']?.toString() ?? '',
+      ),
     );
   }
 }

@@ -31,8 +31,7 @@ class OrderDetailsPage extends StatefulWidget {
   });
 
   @override
-  State<OrderDetailsPage> createState() =>
-      _OrderDetailsPageState();
+  State<OrderDetailsPage> createState() => _OrderDetailsPageState();
 }
 
 class _OrderDetailsPageState extends State<OrderDetailsPage> {
@@ -63,13 +62,13 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
         children: [
           ChristZoneAppBar(
             activePage: 'Orders',
-            onHomeTap: widget.onHomeTap ?? () {},
-            onShopTap: widget.onShopTap ?? () {},
-            onBulkOrdersTap: widget.onBulkOrdersTap ?? () {},
-            onAboutUsTap: widget.onAboutUsTap ?? () {},
-            onContactUsTap: widget.onContactUsTap ?? () {},
-            onWishlistTap: widget.onWishlistTap ?? () {},
-            onCartTap: widget.onCartTap ?? () {},
+            onHomeTap: widget.onHomeTap,
+            onShopTap: widget.onShopTap,
+            onBulkOrdersTap: widget.onBulkOrdersTap,
+            onAboutUsTap: widget.onAboutUsTap,
+            onContactUsTap: widget.onContactUsTap,
+            onWishlistTap: widget.onWishlistTap,
+            onCartTap: widget.onCartTap,
             onSearchSubmitted: (_) {},
           ),
           Expanded(
@@ -98,10 +97,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     );
   }
 
-  // ============================================
-  // MAIN CONTENT
-  // ============================================
-
   Widget _buildContent(OrderModel order) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -115,9 +110,7 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 1150,
-                ),
+                constraints: const BoxConstraints(maxWidth: 1150),
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: isMobile ? 18 : 35,
@@ -139,11 +132,9 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
                       _buildAddressSection(order, isMobile),
                       const SizedBox(height: 22),
                       _buildDeliverySection(order),
-                      const SizedBox(height: 22),
-                      _buildOrderNotes(order),
                       const SizedBox(height: 25),
-                      _buildCancelButton(order),
-                      const SizedBox(height: 35),
+                      // _buildCancelButton(order),
+                      // const SizedBox(height: 35),
                     ],
                   ),
                 ),
@@ -216,10 +207,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     );
   }
 
-  // ============================================
-  // ORDER OVERVIEW
-  // ============================================
-
   Widget _buildOrderOverview(
     OrderModel order,
     bool isMobile,
@@ -232,10 +219,10 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
             children: [
               Expanded(
                 child: Text(
-                  'Order #${order.orderId}',
+                  'Order #${order.orderNumber?.isNotEmpty == true ? order.orderNumber : order.orderId}',
                   style: TextStyle(
                     color: colours.deepBurgundy,
-                    fontSize: 19,
+                    fontSize: isMobile ? 14 : 19,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -265,11 +252,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       ),
     );
   }
-
-  // ============================================
-  // PRODUCTS
-  // ============================================
-
   Widget _buildProducts(
     OrderModel order,
     bool isMobile,
@@ -401,38 +383,59 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
   }
 
   // ============================================
-  // PRICE SUMMARY
+  // PRICE SUMMARY WITH COUPON
   // ============================================
 
   Widget _buildPriceSummary(OrderModel order) {
+    final hasCouponCode =
+        order.couponCode?.trim().isNotEmpty == true;
+
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionTitle('Price Summary'),
           const SizedBox(height: 18),
+
           _infoRow(
             'Subtotal',
             _currency(order.totalAmount),
           ),
+
           const SizedBox(height: 12),
+
           _infoRow(
             'Discount',
             '- ${_currency(order.appliedDiscount)}',
           ),
+
+          // Show coupon code only when a coupon was applied.
+          if (hasCouponCode) ...[
+            const SizedBox(height: 12),
+            _infoRow(
+              'Coupon Code',
+              order.couponCode!.trim(),
+            ),
+          ],
+
           const SizedBox(height: 12),
+
           _infoRow(
             'Tax',
             _currency(order.taxAmount),
           ),
+
           const SizedBox(height: 12),
+
           _infoRow(
             'Shipping Charge',
             _currency(order.shippingCharge),
           ),
+
           const SizedBox(height: 15),
           Divider(color: colours.gold.withOpacity(0.3)),
           const SizedBox(height: 12),
+
           _infoRow(
             'Final Amount',
             _currency(order.finalAmount),
@@ -451,20 +454,20 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     OrderModel order,
     bool isMobile,
   ) {
+    final shippingAddressCard = _addressCard(
+      'Shipping Address',
+      order.shippingAddress,
+      Icons.local_shipping_outlined,
+    );
+
+    final commentsCard = _buildOrderNotes(order);
+
     if (isMobile) {
       return Column(
         children: [
-          _addressCard(
-            'Shipping Address',
-            order.shippingAddress,
-            Icons.local_shipping_outlined,
-          ),
+          shippingAddressCard,
           const SizedBox(height: 15),
-          _addressCard(
-            'Billing Address',
-            order.billingAddress,
-            Icons.receipt_long_outlined,
-          ),
+          commentsCard,
         ],
       );
     }
@@ -472,21 +475,9 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: _addressCard(
-            'Shipping Address',
-            order.shippingAddress,
-            Icons.local_shipping_outlined,
-          ),
-        ),
+        Expanded(child: shippingAddressCard),
         const SizedBox(width: 15),
-        Expanded(
-          child: _addressCard(
-            'Billing Address',
-            order.billingAddress,
-            Icons.receipt_long_outlined,
-          ),
-        ),
+        Expanded(child: commentsCard),
       ],
     );
   }
@@ -536,10 +527,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     );
   }
 
-  // ============================================
-  // DELIVERY INFORMATION
-  // ============================================
-
   Widget _buildDeliverySection(OrderModel order) {
     return _card(
       child: Column(
@@ -567,10 +554,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     );
   }
 
-  // ============================================
-  // ORDER NOTES
-  // ============================================
-
   Widget _buildOrderNotes(OrderModel order) {
     final hasCustomerNotes =
         order.orderNotes?.trim().isNotEmpty == true;
@@ -586,11 +569,11 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildSectionTitle('Order Notes'),
+          _buildSectionTitle('Comments'),
           if (hasCustomerNotes) ...[
             const SizedBox(height: 16),
             Text(
-              'Your Instructions',
+              'Your Comments',
               style: TextStyle(
                 color: colours.burgundy,
                 fontWeight: FontWeight.bold,
@@ -632,15 +615,9 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     );
   }
 
-  // ============================================
-  // CANCEL ORDER
-  // ============================================
-
   Widget _buildCancelButton(OrderModel order) {
     final status = order.orderStatus.toLowerCase();
 
-    // Do not assume eligibility from the sample responses.
-    // The backend remains the authority on cancellation.
     final canAttemptCancel =
         status != 'cancelled' &&
         status != 'delivered';
@@ -675,9 +652,7 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
             side: BorderSide(
               color: Colors.red.shade300,
             ),
-            padding: const EdgeInsets.symmetric(
-              vertical: 16,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -758,10 +733,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     }
   }
 
-  // ============================================
-  // STATUS BADGE
-  // ============================================
-
   Widget _statusBadge(String status) {
     final normalized = status.toLowerCase();
 
@@ -787,6 +758,11 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       case 'cancelled':
         background = Colors.red.withOpacity(0.10);
         foreground = Colors.red.shade800;
+        break;
+
+      case 'paid':
+        background = Colors.green.withOpacity(0.10);
+        foreground = Colors.green.shade800;
         break;
 
       case 'pending':
@@ -815,10 +791,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     );
   }
 
-  // ============================================
-  // COMMON CARD
-  // ============================================
-
   Widget _card({required Widget child}) {
     return Container(
       width: double.infinity,
@@ -841,10 +813,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     );
   }
 
-  // ============================================
-  // SECTION TITLE
-  // ============================================
-
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -855,10 +823,6 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       ),
     );
   }
-
-  // ============================================
-  // INFORMATION ROW
-  // ============================================
 
   Widget _infoRow(
     String label,
@@ -895,21 +859,11 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       ],
     );
   }
-
-  // ============================================
-  // LOADING
-  // ============================================
-
   Widget _buildLoading() {
     return const Center(
       child: CircularProgressIndicator(),
     );
   }
-
-  // ============================================
-  // ERROR
-  // ============================================
-
   Widget _buildError() {
     return Center(
       child: Padding(
@@ -955,11 +909,7 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       ),
     );
   }
-
-  // ============================================
   // HELPERS
-  // ============================================
-
   String _currency(double amount) =>
       '₹${amount.toStringAsFixed(2)}';
 

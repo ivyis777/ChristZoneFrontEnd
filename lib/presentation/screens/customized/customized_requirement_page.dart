@@ -1,14 +1,13 @@
 import 'package:christzone/data/controllers/login_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/storage/colours.dart';
-import '../../../services/login_service.dart';
 import '../login/login_page.dart';
 import '../../../data/controllers/customization_enquiry_controller.dart';
 import '../../../data/models/customization_enquiry_model.dart';
 import '../widgets/appbar.dart';
 import '../orders/my_orders_page.dart';
 
-/// Customized product enquiry page connected to the CHRIST ZONE backend.
 class CustomizedRequirementPage extends StatefulWidget {
   const CustomizedRequirementPage({
     super.key,
@@ -43,6 +42,7 @@ class _CustomizedRequirementPageState
   final _colourController = TextEditingController();
   final _sizeController = TextEditingController();
   final _additionalController = TextEditingController();
+  final _quantityController = TextEditingController(text: '1');
 
   String? _selectedOccasion;
   int _quantity = 1;
@@ -72,6 +72,7 @@ class _CustomizedRequirementPageState
     _colourController.dispose();
     _sizeController.dispose();
     _additionalController.dispose();
+    _quantityController.dispose();
     super.dispose();
   }
 
@@ -115,18 +116,18 @@ class _CustomizedRequirementPageState
     );
 
     if (!mounted) return false;
-
-    // Login returns to this form. The customer must tap Submit again.
     return loginResult == true && LoginController.instance.isLoggedIn;
   }
 
   Future<void> _submitRequirements() async {
     if (_isSubmitting || _enquirySubmitted) return;
+    if (!_formKey.currentState!.validate()) {
+      _showMessage('Please fill in all required fields correctly.');
+      return;
+    }
 
     final loggedIn = await _ensureLogin();
     if (!loggedIn || !mounted) return;
-
-    if (!_formKey.currentState!.validate()) return;
 
     final productId = widget.productId;
     if (productId == null || productId <= 0) {
@@ -186,8 +187,6 @@ class _CustomizedRequirementPageState
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted) return;
 
-      // Open My Orders after the backend confirms the enquiry was saved.
-      // MyOrdersPage fetches the customer's customization enquiries on load.
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => const MyOrdersPage(),
@@ -205,7 +204,6 @@ class _CustomizedRequirementPageState
       }
     }
   }
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -213,6 +211,7 @@ class _CustomizedRequirementPageState
         SnackBar(
           content: Text(message),
           behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF9D3030),
         ),
       );
   }
@@ -243,7 +242,7 @@ class _CustomizedRequirementPageState
                           _buildBreadcrumb(),
                           const SizedBox(height: 22),
                           _buildHeading(),
-                          const SizedBox(height: 28),
+                          const SizedBox(height: 22),
                           _buildFormCard(),
                           const SizedBox(height: 22),
                           _buildActions(),
@@ -331,7 +330,7 @@ class _CustomizedRequirementPageState
 
   Widget _buildFormCard() {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -349,101 +348,160 @@ class _CustomizedRequirementPageState
         children: [
           _sectionHeading('01', 'Your contact details',
               'We will use these details to respond to your enquiry.'),
-          const SizedBox(height: 20),
-          _fieldLabel('Full name'),
-          TextFormField(
-            controller: _nameController,
-            textCapitalization: TextCapitalization.words,
-            decoration: _inputDecoration(
-              hint: 'Enter your full name',
-              prefixIcon: Icons.person_outline,
+          const SizedBox(height: 14),
+          _buildFieldPair(
+            _buildLabeledField(
+              'Full name',
+              TextFormField(
+                controller: _nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: _inputDecoration(
+                  hint: 'Enter your full name',
+                  prefixIcon: Icons.person_outline,
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter your full name';
+                  }
+                  if (value.trim().length < 2) {
+                    return 'Name must contain at least 2 characters';
+                  }
+                  return null;
+                },
+              ),
+              required: true,
+            ),
+            _buildLabeledField(
+              'Phone number',
+              TextFormField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                maxLength: 10,
+                decoration: _inputDecoration(
+                  hint: 'Enter your 10-digit mobile number',
+                  prefixIcon: Icons.phone_outlined,
+                ).copyWith(counterText: ''),
+                validator: (value) {
+                  final phone = value?.trim() ?? '';
+                  if (!RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) {
+                    return 'Enter a valid 10-digit mobile number';
+                  }
+                  return null;
+                },
+              ),
+              required: true,
             ),
           ),
-          const SizedBox(height: 16),
-          _fieldLabel('Phone number', required: true),
-          TextFormField(
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            maxLength: 10,
-            decoration: _inputDecoration(
-              hint: 'Enter your 10-digit mobile number',
-              prefixIcon: Icons.phone_outlined,
-            ).copyWith(counterText: ''),
-            validator: (value) {
-              final phone = value?.trim() ?? '';
-              if (!RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) {
-                return 'Enter a valid 10-digit mobile number';
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          _fieldLabel('Email address', required: true),
-          TextFormField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
-            decoration: _inputDecoration(
-              hint: 'you@example.com',
-              prefixIcon: Icons.email_outlined,
+          const SizedBox(height: 11),
+          _buildFieldPair(
+            _buildLabeledField(
+              'Email address',
+              TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: _inputDecoration(
+                  hint: 'you@example.com',
+                  prefixIcon: Icons.email_outlined,
+                ),
+                validator: (value) {
+                  final email = value?.trim() ?? '';
+                  if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+                    return 'Enter a valid email address';
+                  }
+                  return null;
+                },
+              ),
+              required: true,
             ),
-            validator: (value) {
-              final email = value?.trim() ?? '';
-              if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-                return 'Enter a valid email address';
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          _fieldLabel('Address'),
-          TextFormField(
-            controller: _addressController,
-            minLines: 2,
-            maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: _inputDecoration(
-              hint: 'Enter your street, area and house details',
-              prefixIcon: Icons.home_outlined,
-              alignLabelWithHint: true,
+            _buildLabeledField(
+              'Pincode',
+              TextFormField(
+                controller: _pincodeController,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                decoration: _inputDecoration(
+                  hint: 'Enter your 6-digit pincode',
+                ).copyWith(counterText: ''),
+                validator: (value) {
+                  final pincode = value?.trim() ?? '';
+                  if (!RegExp(r'^\d{6}$').hasMatch(pincode)) {
+                    return 'Enter a valid 6-digit pincode';
+                  }
+                  return null;
+                },
+              ),
+              required: true,
             ),
           ),
-          const SizedBox(height: 16),
-          _fieldLabel('City'),
-          TextFormField(
-            controller: _cityController,
-            textCapitalization: TextCapitalization.words,
-            decoration: _inputDecoration(hint: 'Enter your city'),
+          const SizedBox(height: 11),
+          _buildLabeledField(
+            'Address',
+            TextFormField(
+              controller: _addressController,
+              minLines: 2,
+              maxLines: 3,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: _inputDecoration(
+                hint: 'Enter your street, area and house details',
+                prefixIcon: Icons.home_outlined,
+                alignLabelWithHint: true,
+              ),
+              validator: (value) =>
+                  value == null || value.trim().isEmpty
+                      ? 'Please enter your address'
+                      : null,
+            ),
+            required: true,
           ),
-          const SizedBox(height: 16),
-          _fieldLabel('State'),
-          TextFormField(
-            controller: _stateController,
-            textCapitalization: TextCapitalization.words,
-            decoration: _inputDecoration(hint: 'Enter your state'),
+          const SizedBox(height: 11),
+          _buildFieldPair(
+            _buildLabeledField(
+              'City',
+              TextFormField(
+                controller: _cityController,
+                textCapitalization: TextCapitalization.words,
+                decoration: _inputDecoration(hint: 'Enter your city'),
+                validator: (value) =>
+                    value == null || value.trim().isEmpty
+                        ? 'Please enter your city'
+                        : null,
+              ),
+              required: true,
+            ),
+            _buildLabeledField(
+              'State',
+              TextFormField(
+                controller: _stateController,
+                textCapitalization: TextCapitalization.words,
+                decoration: _inputDecoration(hint: 'Enter your state'),
+                validator: (value) =>
+                    value == null || value.trim().isEmpty
+                        ? 'Please enter your state'
+                        : null,
+              ),
+              required: true,
+            ),
           ),
-          const SizedBox(height: 16),
-          _fieldLabel('Country'),
-          TextFormField(
-            controller: _countryController,
-            textCapitalization: TextCapitalization.words,
-            decoration: _inputDecoration(hint: 'Enter your country'),
+          const SizedBox(height: 11),
+          _buildLabeledField(
+            'Country',
+            TextFormField(
+              controller: _countryController,
+              textCapitalization: TextCapitalization.words,
+              decoration: _inputDecoration(hint: 'Enter your country'),
+              validator: (value) =>
+                  value == null || value.trim().isEmpty
+                      ? 'Please enter your country'
+                      : null,
+            ),
+            required: true,
           ),
-          const SizedBox(height: 16),
-          _fieldLabel('Pincode'),
-          TextFormField(
-            controller: _pincodeController,
-            keyboardType: TextInputType.number,
-            maxLength: 20,
-            decoration: _inputDecoration(
-              hint: 'Enter your pincode',
-            ).copyWith(counterText: ''),
-          ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 22),
           _sectionHeading('02', 'Product details',
               widget.productName == null
                   ? 'Choose what you would like us to customize.'
                   : 'Selected product: ${widget.productName}'),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           _fieldLabel('Describe your requirement', required: true),
           TextFormField(
             controller: _descriptionController,
@@ -463,51 +521,62 @@ class _CustomizedRequirementPageState
               return null;
             },
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 22),
           _sectionHeading('03', 'Your preferences',
               'Add details that will help us understand your idea.'),
-          const SizedBox(height: 20),
-          _fieldLabel('Quantity', required: true),
-          _buildQuantitySelector(),
-          const SizedBox(height: 20),
-          _fieldLabel('Preferred colour'),
-          TextFormField(
-            controller: _colourController,
-            decoration: _inputDecoration(
-              hint: 'Example: Burgundy, cream, gold',
-              prefixIcon: Icons.palette_outlined,
+          const SizedBox(height: 14),
+          _buildFieldPair(
+            _buildLabeledField(
+              'Quantity',
+              _buildQuantitySelector(),
+              required: true,
+            ),
+            _buildLabeledField(
+              'What is this for?',
+              DropdownButtonFormField<String>(
+                value: _selectedOccasion,
+                isExpanded: true,
+                decoration: _inputDecoration(
+                  hint: 'Select an occasion (optional)',
+                  prefixIcon: Icons.celebration_outlined,
+                ),
+                items: _occasions
+                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                    .toList(),
+                onChanged: (value) => setState(() => _selectedOccasion = value),
+              ),
             ),
           ),
-          const SizedBox(height: 20),
-          _fieldLabel('Preferred size'),
-          TextFormField(
-            controller: _sizeController,
-            decoration: _inputDecoration(
-              hint: 'Example: S, M, L, XL or custom dimensions',
-              prefixIcon: Icons.straighten_rounded,
+          const SizedBox(height: 11),
+          _buildFieldPair(
+            _buildLabeledField(
+              'Preferred colour',
+              TextFormField(
+                controller: _colourController,
+                decoration: _inputDecoration(
+                  hint: 'Example: Burgundy, cream, gold',
+                  prefixIcon: Icons.palette_outlined,
+                ),
+              ),
+            ),
+            _buildLabeledField(
+              'Preferred size',
+              TextFormField(
+                controller: _sizeController,
+                decoration: _inputDecoration(
+                  hint: 'Example: S, M, L, XL or custom dimensions',
+                  prefixIcon: Icons.straighten_rounded,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 20),
-          _fieldLabel('What is this for?'),
-          DropdownButtonFormField<String>(
-            value: _selectedOccasion,
-            isExpanded: true,
-            decoration: _inputDecoration(
-              hint: 'Select an occasion (optional)',
-              prefixIcon: Icons.celebration_outlined,
-            ),
-            items: _occasions
-                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                .toList(),
-            onChanged: (value) => setState(() => _selectedOccasion = value),
-          ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 22),
           // _sectionHeading('04', 'Reference and notes',
           //     'Have a sample design? Use it as a reference.'),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           // _fieldLabel('Reference image'),
           // _buildUploadPlaceholder(),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           _fieldLabel('Additional instructions'),
           TextFormField(
             controller: _additionalController,
@@ -573,9 +642,50 @@ class _CustomizedRequirementPageState
     );
   }
 
+  // Places two fields side by side on wider screens and stacks them on mobile.
+  Widget _buildFieldPair(Widget first, Widget second) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 620) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              first,
+              const SizedBox(height: 11),
+              second,
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: 18),
+            Expanded(child: second),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildLabeledField(
+    String label,
+    Widget field, {
+    bool required = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _fieldLabel(label, required: required),
+        field,
+      ],
+    );
+  }
+
   Widget _fieldLabel(String label, {bool required = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 5),
       child: Row(
         children: [
           Text(
@@ -604,14 +714,14 @@ class _CustomizedRequirementPageState
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFFAAA0A0), fontSize: 12),
+      hintStyle: const TextStyle(color: Color(0xFFAAA0A0), fontSize: 11),
       prefixIcon: prefixIcon == null
           ? null
-          : Icon(prefixIcon, color: colours.muted, size: 19),
+          : Icon(prefixIcon, color: colours.muted, size: 17),
       alignLabelWithHint: alignLabelWithHint,
       filled: true,
       fillColor: const Color(0xFFFFFDFC),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
         borderSide: const BorderSide(color: Color(0xFFE9E0DA)),
@@ -636,128 +746,36 @@ class _CustomizedRequirementPageState
   }
 
   Widget _buildQuantitySelector() {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFDFC),
-        border: Border.all(color: const Color(0xFFE9E0DA)),
-        borderRadius: BorderRadius.circular(11),
+    return TextFormField(
+      controller: _quantityController,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      decoration: _inputDecoration(
+        hint: 'Enter number of pieces',
+        prefixIcon: Icons.numbers_rounded,
       ),
-      child: Row(
-        children: [
-          const Text('Number of pieces',
-              style: TextStyle(color: colours.muted, fontSize: 12)),
-          const Spacer(),
-          _quantityButton(
-            Icons.remove_rounded,
-            () {
-              if (_quantity > 1) setState(() => _quantity--);
-            },
-          ),
-          SizedBox(
-            width: 42,
-            child: Text(
-              '$_quantity',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: colours.deepBurgundy,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-              ),
-            ),
-          ),
-          _quantityButton(
-            Icons.add_rounded,
-            () => setState(() => _quantity++),
-          ),
-        ],
-      ),
+      validator: (value) {
+        final quantity = int.tryParse(value?.trim() ?? '');
+        if (quantity == null || quantity < 1) {
+          return 'Enter a quantity of at least 1';
+        }
+        if (quantity > 99999) {
+          return 'Quantity cannot exceed 99,999';
+        }
+        return null;
+      },
+      onChanged: (value) {
+        _quantity = int.tryParse(value) ?? 0;
+      },
     );
   }
-
-  Widget _quantityButton(IconData icon, VoidCallback onTap) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          color: const Color(0xFFF4EBDD),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: colours.burgundy, size: 17),
-      ),
-    );
-  }
-
-  // Widget _buildUploadPlaceholder() {
-  //   return Container(
-  //     width: double.infinity,
-  //     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-  //     decoration: BoxDecoration(
-  //       color: const Color(0xFFFFFDFC),
-  //       border: Border.all(color: const Color(0xFFDCC9A8), width: 1.2),
-  //       borderRadius: BorderRadius.circular(12),
-  //     ),
-  //     child: Column(
-  //       children: [
-  //         Container(
-  //           width: 48,
-  //           height: 48,
-  //           decoration: const BoxDecoration(
-  //             color: Color(0xFFF4EBDD),
-  //             shape: BoxShape.circle,
-  //           ),
-  //           child: const Icon(Icons.cloud_upload_outlined,
-  //               color: colours.burgundy, size: 24),
-  //         ),
-  //         const SizedBox(height: 11),
-  //         const Text(
-  //           'Upload your reference design',
-  //           style: TextStyle(
-  //             color: colours.deepBurgundy,
-  //             fontSize: 13,
-  //             fontWeight: FontWeight.w700,
-  //           ),
-  //         ),
-  //         const SizedBox(height: 5),
-  //         const Text(
-  //           'Add an image that shows the style or design you have in mind.',
-  //           textAlign: TextAlign.center,
-  //           style: TextStyle(color: colours.muted, fontSize: 11, height: 1.45),
-  //         ),
-  //         const SizedBox(height: 13),
-  //         OutlinedButton.icon(
-  //           onPressed: () => _showMessage('Reference image upload is not supported by the current enquiry API.'),
-  //           icon: const Icon(Icons.add_photo_alternate_outlined, size: 17),
-  //           label: const Text('Choose image'),
-  //           style: OutlinedButton.styleFrom(
-  //             foregroundColor: colours.burgundy,
-  //             side: const BorderSide(color: colours.gold),
-  //             shape: RoundedRectangleBorder(
-  //                 borderRadius: BorderRadius.circular(8)),
-  //             textStyle:
-  //                 const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-  //           ),
-  //         ),
-  //         const SizedBox(height: 5),
-  //         const Text(
-  //           'Image upload is not included in this API request',
-  //           style: TextStyle(color: colours.muted, fontSize: 10),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
   Widget _buildActions() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
-          height: 54,
+          width: 280,
+          height: 46,
           child: ElevatedButton(
             onPressed: _isSubmitting ? null : _submitRequirements,
             style: ElevatedButton.styleFrom(

@@ -13,7 +13,7 @@ import '../orders/my_orders_page.dart';
 import '../profile/customer_profile_page.dart';
 import '../shop/shop_page.dart';
 import '../wishlist/wishlist_page.dart';
-/// Reusable CHRIST ZONE website navigation header.
+
 class ChristZoneAppBar extends StatefulWidget {
   const ChristZoneAppBar({
     super.key,
@@ -42,7 +42,7 @@ class ChristZoneAppBar extends StatefulWidget {
   final VoidCallback? onWishlistTap;
   final VoidCallback? onCartTap;
 
-  /// Connect these to the real authentication/account screens when available.
+  
   final VoidCallback? onLoginTap;
   final VoidCallback? onOrdersTap;
   final VoidCallback? onProfileTap;
@@ -285,7 +285,7 @@ class _ChristZoneAppBarState extends State<ChristZoneAppBar> {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final compact = width < 1120;
-        final verySmall = width < 420;
+        final verySmall = width < 800;
 
         return Material(
           color: colours.cream,
@@ -293,14 +293,13 @@ class _ChristZoneAppBarState extends State<ChristZoneAppBar> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: double.infinity,
                 constraints: BoxConstraints(
-                  minHeight: compact ? 76 : 96,
-                ),
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 16 : 30,
-                  vertical: 8,
-                ),
+  minHeight: compact ? 65 : 78,
+),
+padding: EdgeInsets.symmetric(
+  horizontal: compact ? 16 : 30,
+  vertical: 5,
+),
                 decoration: const BoxDecoration(
                   color: colours.cream,
                   border: Border(
@@ -880,3 +879,5 @@ class _ChristZoneAppBarState extends State<ChristZoneAppBar> {
     );
   }
 }
+
+

@@ -200,6 +200,14 @@ class MyBulkOrderEnquiryModel {
   final String? adminNotes;
   final double? quotedPrice;
 
+  // Payment details returned by the customer bulk-enquiry API.
+  final String paymentStatus;
+  final int? orderId;
+  final String? razorpayOrderId;
+  final String? razorpayPaymentId;
+  final double? paymentAmount;
+  final DateTime? paidAt;
+
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -219,6 +227,12 @@ class MyBulkOrderEnquiryModel {
     required this.quotedPrice,
     required this.adminNotes,
     required this.status,
+    this.paymentStatus = 'pending',
+    this.orderId,
+    this.razorpayOrderId,
+    this.razorpayPaymentId,
+    this.paymentAmount,
+    this.paidAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -256,6 +270,16 @@ class MyBulkOrderEnquiryModel {
           : double.tryParse(rawPrice.toString()),
       adminNotes: json['admin_notes']?.toString(),
       status: (json['status'] ?? 'pending').toString(),
+      paymentStatus: (json['payment_status'] ?? 'pending').toString(),
+      orderId: _readInt(json['order_id']),
+      razorpayOrderId: json['razorpay_order_id']?.toString(),
+      razorpayPaymentId: json['razorpay_payment_id']?.toString(),
+      paymentAmount: json['payment_amount'] == null
+          ? null
+          : double.tryParse(json['payment_amount'].toString()),
+      paidAt: DateTime.tryParse(
+        (json['paid_at'] ?? '').toString(),
+      )?.toLocal(),
       createdAt: DateTime.tryParse(
         (json['created_at'] ?? '').toString(),
       )?.toLocal(),
@@ -266,9 +290,7 @@ class MyBulkOrderEnquiryModel {
   }
 }
 
-// --------------------------------------------------
 // ADMIN BULK ORDER MODELS
-// --------------------------------------------------
 
 class AdminBulkOrderProductModel {
   final int productId;
@@ -339,6 +361,14 @@ class AdminBulkOrderEnquiryModel {
   final String? adminNotes;
   final double? quotedPrice;
 
+  // Payment details returned by the admin bulk-enquiry API.
+  final String paymentStatus;
+  final int? orderId;
+  final String? razorpayOrderId;
+  final String? razorpayPaymentId;
+  final double? paymentAmount;
+  final DateTime? paidAt;
+
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -360,6 +390,12 @@ class AdminBulkOrderEnquiryModel {
     required this.status,
     this.adminNotes,
     this.quotedPrice,
+    this.paymentStatus = 'pending',
+    this.orderId,
+    this.razorpayOrderId,
+    this.razorpayPaymentId,
+    this.paymentAmount,
+    this.paidAt,
     this.createdAt,
     this.updatedAt,
   });
@@ -399,6 +435,16 @@ class AdminBulkOrderEnquiryModel {
       quotedPrice: rawPrice == null
           ? null
           : double.tryParse(rawPrice.toString()),
+      paymentStatus: (json['payment_status'] ?? 'pending').toString(),
+      orderId: _readInt(json['order_id']),
+      razorpayOrderId: json['razorpay_order_id']?.toString(),
+      razorpayPaymentId: json['razorpay_payment_id']?.toString(),
+      paymentAmount: json['payment_amount'] == null
+          ? null
+          : double.tryParse(json['payment_amount'].toString()),
+      paidAt: DateTime.tryParse(
+        (json['paid_at'] ?? '').toString(),
+      )?.toLocal(),
       createdAt: DateTime.tryParse(
         (json['created_at'] ?? '').toString(),
       )?.toLocal(),
@@ -408,11 +454,7 @@ class AdminBulkOrderEnquiryModel {
     );
   }
 }
-
-// --------------------------------------------------
 // SHARED HELPER
-// --------------------------------------------------
-
 int? _readInt(dynamic value) {
   if (value is int) return value;
   if (value is num) return value.toInt();

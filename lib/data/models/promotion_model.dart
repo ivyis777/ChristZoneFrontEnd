@@ -8,7 +8,6 @@ class PromotionModel {
   final String? expirationDate;
   final bool status;
   final String? createdAt;
-
   const PromotionModel({
     required this.id,
     required this.title,
@@ -19,7 +18,6 @@ class PromotionModel {
     required this.status,
     this.createdAt,
   });
-
   factory PromotionModel.fromJson(Map<String, dynamic> json) {
     return PromotionModel(
       id: _toInt(json['id']),
@@ -32,9 +30,7 @@ class PromotionModel {
       createdAt: _toNullableString(json['created_at']),
     );
   }
-
   bool get hasImage => imageUrl != null && imageUrl!.isNotEmpty;
-
   static int _toInt(dynamic value) {
     if (value is int) return value;
     return int.tryParse(value?.toString() ?? '') ?? 0;

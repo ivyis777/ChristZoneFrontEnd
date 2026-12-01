@@ -1,10 +1,8 @@
 
 import 'dart:convert';
 import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-
 import '../../core/constants/app_url.dart';
 import '../data/models/customer_profile_model.dart';
 
@@ -15,8 +13,6 @@ class CustomerProfileService {
       CustomerProfileService._();
 
   final http.Client _client = http.Client();
-
-  // GET CUSTOMER PROFILE
   Future<CustomerProfileModel> getProfile({
     required String accessToken,
   }) async {
@@ -46,9 +42,6 @@ class CustomerProfileService {
       rethrow;
     }
   }
-
-  // PATCH UPDATE CUSTOMER PROFILE
- 
 // PATCH UPDATE CUSTOMER PROFILE
 Future<CustomerProfileModel> updateProfile({
   required String accessToken,
@@ -114,9 +107,6 @@ Future<CustomerProfileModel> updateProfile({
     rethrow;
   }
 }
-
-
-  // PATCH UPLOAD PROFILE PICTURE - FLUTTER WEB
   Future<CustomerProfileModel> uploadProfilePicture({
     required String accessToken,
     required Uint8List imageBytes,
@@ -161,8 +151,6 @@ Future<CustomerProfileModel> updateProfile({
       rethrow;
     }
   }
-
-  // ERROR MESSAGE
   String _getErrorMessage(dynamic decoded) {
     if (decoded is Map<String, dynamic>) {
       if (decoded['detail'] != null) {

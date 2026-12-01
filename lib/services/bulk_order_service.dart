@@ -38,12 +38,7 @@ class BulkOrderService {
       'Authorization': 'Bearer $token',
     };
   }
-
-  // ==================================================
   // ENDPOINT 1: GET BULK PRODUCTS
-  // GET /products/
-  // ==================================================
-
   Future<List<BulkOrderProductModel>> fetchBulkProducts() async {
     final response = await _client
         .get(
@@ -72,11 +67,7 @@ class BulkOrderService {
         .toList();
   }
 
-  // ==================================================
   // ENDPOINT 2: SUBMIT BULK ENQUIRY
-  // POST /bulk-order-enquiry/
-  // ==================================================
-
   Future<BulkOrderEnquiryResponse> submitEnquiry({
     required BulkOrderEnquiryModel enquiry,
   }) async {
@@ -106,12 +97,7 @@ class BulkOrderService {
       message: 'Your bulk order enquiry was submitted successfully.',
     );
   }
-
-  // ==================================================
   // ENDPOINT 3: CUSTOMER BULK ENQUIRIES
-  // GET /my-bulk-order-enquiries/
-  // ==================================================
-
   Future<List<MyBulkOrderEnquiryModel>> fetchMyBulkEnquiries() async {
     final response = await _client
         .get(
@@ -145,12 +131,7 @@ class BulkOrderService {
         )
         .toList();
   }
-
-  // ==================================================
   // ENDPOINT 4: ADMIN BULK ENQUIRIES
-  // GET /admin/bulk-order-enquiries/
-  // ==================================================
-
   Future<List<AdminBulkOrderEnquiryModel>>
       fetchAdminBulkEnquiries() async {
     final response = await _client
@@ -186,12 +167,7 @@ class BulkOrderService {
         .toList();
   }
 
-  // ==================================================
   // ENDPOINT 5: ADMIN UPDATE QUOTED PRICE
-  // PATCH /admin/bulk-order-enquiries/{id}/price/
-  // Body: {"quoted_price": "25000.00"}
-  // ==================================================
-
   Future<String> updateAdminBulkOrderPrice({
     required int enquiryId,
     required double quotedPrice,
@@ -244,13 +220,7 @@ class BulkOrderService {
 
     return 'Quotation price updated successfully.';
   }
-
-  // ==================================================
   // ENDPOINT 6: ADMIN UPDATE NOTES
-  // PATCH /admin/bulk-order-enquiries/{id}/notes/
-  // Body: {"admin_notes": "Delivery within 10 working days."}
-  // ==================================================
-
   Future<String> updateAdminBulkOrderNotes({
     required int enquiryId,
     required String adminNotes,
@@ -291,11 +261,7 @@ class BulkOrderService {
 
     return 'Admin notes updated successfully.';
   }
-
-  // ==================================================
   // COMMON RESPONSE HANDLING
-  // ==================================================
-
   dynamic _decodeResponse(String body) {
     if (body.trim().isEmpty) {
       return <String, dynamic>{};

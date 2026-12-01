@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 
 import '../../core/constants/app_url.dart';
 import '../data/models/customization_enquiry_model.dart';
-import '../data/controllers/login_controller.dart';
 import '../../core/storage/localstorageconstants.dart';
 class CustomizationEnquiryService {
   CustomizationEnquiryService._();
@@ -15,8 +14,6 @@ class CustomizationEnquiryService {
       CustomizationEnquiryService._();
 
   final http.Client _client = http.Client();
-
-  /// Get the access token from the existing LoginController.
   Future<String> _getToken() async {
   final token = (await LocalStorage.getAccessToken())?.trim();
 
@@ -28,9 +25,6 @@ class CustomizationEnquiryService {
 
   return token;
 }
-
-  
-  /// Common headers for authenticated API requests.
   Future<Map<String, String>> _headers() async {
   final token = await _getToken();
 
@@ -101,7 +95,6 @@ class CustomizationEnquiryService {
     );
   }
 
-  /// Fetch customization enquiries belonging to the logged-in customer.
   Future<List<CustomerCustomizationEnquiry>>
       fetchMyEnquiries() async {
     final response = await _client
@@ -146,9 +139,6 @@ class CustomizationEnquiryService {
         'The server returned an invalid enquiry response.',
       );
     }
-
-    // Expected response: a JSON array of enquiry objects.
-    // Also supports common paginated response wrappers.
     dynamic enquiryData = decoded;
 
     if (decoded is Map) {
@@ -176,8 +166,6 @@ class CustomizationEnquiryService {
         )
         .toList();
   }
-
-  /// Extract an API error message.
   String _extractError(Map<dynamic, dynamic> body) {
     final errors = body['errors'];
 

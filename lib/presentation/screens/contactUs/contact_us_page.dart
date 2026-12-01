@@ -3,6 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter/services.dart';
 
+import '../../../data/controllers/contact_us_controller.dart';
+
 import '../../../core/storage/colours.dart';
 import '../widgets/appbar.dart';
 import '../widgets/footer.dart';
@@ -12,17 +14,8 @@ import '../shop/shop_page.dart';
 import '../aboutUs/about_us.dart';
 import '../bulkOrders/bulk_order_page.dart';
 
-/// CHRIST ZONE Contact Us page.
-/// Contact details supplied for CHRIST ZONE. Connect onSubmit to your Django API.
 class ChristZoneContactUsPage extends StatefulWidget {
-  const ChristZoneContactUsPage({super.key, this.onSubmit});
-
-  final Future<void> Function({
-    required String name,
-    required String email,
-    required String subject,
-    required String message,
-  })? onSubmit;
+  const ChristZoneContactUsPage({super.key});
 
   @override
   State<ChristZoneContactUsPage> createState() => _ChristZoneContactUsPageState();
@@ -32,12 +25,13 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
     with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _phone = TextEditingController();
   final _email = TextEditingController();
   final _subject = TextEditingController();
   final _message = TextEditingController();
   late final AnimationController _ambient;
   late final AnimationController _entrance;
-  bool _submitting = false;
+  final ContactUsController _contactUsController = ContactUsController.instance;
 
   // Update email and phone when your final business contact details are confirmed.
   static const _businessEmail = 'kamassupplies@gmail.com';
@@ -58,6 +52,7 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
     _ambient.dispose();
     _entrance.dispose();
     _name.dispose();
+    _phone.dispose();
     _email.dispose();
     _subject.dispose();
     _message.dispose();
@@ -73,29 +68,119 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
     ));
   }
 
+  Future<void> _showSubmissionDialog({
+    required String title,
+    required String message,
+    required bool isError,
+  }) async {
+    if (!mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: (isError ? Colors.red : Colors.green).withOpacity(.10),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+                color: isError ? Colors.red.shade700 : Colors.green.shade700,
+                size: 38,
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: colours.deepBurgundy,
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: colours.muted,
+                fontSize: 13,
+                height: 1.6,
+              ),
+            ),
+          ],
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+        actions: [
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              style: FilledButton.styleFrom(
+                backgroundColor: colours.burgundy,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text('OK'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
-    if (widget.onSubmit == null) {
-      _snack('The form is ready. Connect the Contact Us API to send this enquiry.');
-      return;
-    }
-    setState(() => _submitting = true);
-    try {
-      await widget.onSubmit!(
-        name: _name.text.trim(),
-        email: _email.text.trim(),
-        subject: _subject.text.trim(),
-        message: _message.text.trim(),
-      );
-      if (!mounted) return;
+
+    final success = await _contactUsController.submitContactUs(
+      fullName: _name.text,
+      phoneNumber: _phone.text,
+      emailAddress: _email.text,
+      subject: _subject.text,
+      message: _message.text,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
       _formKey.currentState!.reset();
-      _name.clear(); _email.clear(); _subject.clear(); _message.clear();
-      _snack('Thank you! Your enquiry has been submitted.');
-    } catch (_) {
-      _snack('Unable to submit your enquiry. Please try again.', error: true);
-    } finally {
-      if (mounted) setState(() => _submitting = false);
+      _name.clear();
+      _phone.clear();
+      _email.clear();
+      _subject.clear();
+      _message.clear();
+
+      await _showSubmissionDialog(
+        title: 'Message Sent Successfully',
+        message: _contactUsController.successMessage ??
+            'Thank you for contacting CHRIST ZONE. Our team will get back to you shortly.',
+        isError: false,
+      );
+    } else {
+      await _showSubmissionDialog(
+        title: 'Submission Failed',
+        message: _contactUsController.errorMessage ??
+            'Unable to submit your message. Please try again.',
+        isError: true,
+      );
     }
   }
 
@@ -103,8 +188,8 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: colours.cream,
-      body: SingleChildScrollView(
-        child: Column(children: [
+      body: Column(
+        children: [
           ChristZoneAppBar(
             activePage: 'Contact Us',
             onHomeTap: () {
@@ -156,11 +241,22 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
               );
             },
           ),
-          _hero(),
-          _mainContent(),
-          _closingBanner(),
-          ChristZoneFooter(onLinkTap: (label) => _snack('$label page will be connected later.')),
-        ]),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  _hero(),
+                  _mainContent(),
+                  _closingBanner(),
+                  ChristZoneFooter(
+                    onLinkTap: (label) =>
+                        _snack('$label page will be connected later.'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -870,61 +966,227 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
     ),
   );
 
-  Widget _formCard(bool compact) => Container(
-    padding: EdgeInsets.all(compact ? 20 : 32),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: colours.gold.withOpacity(.20)),
-      boxShadow: [BoxShadow(color: colours.deepBurgundy.withOpacity(.09), blurRadius: 38, offset: const Offset(0, 18))]),
-    child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Send us a message', style: TextStyle(color: colours.deepBurgundy, fontSize: compact ? 23 : 27,
-        fontWeight: FontWeight.w900, letterSpacing: -.5)),
-      const SizedBox(height: 8), const Text('Fill in the details below and our team will get back to you.',
-        style: TextStyle(color: colours.muted, fontSize: 12, height: 1.6)),
-      const SizedBox(height: 25),
-      _label('FULL NAME'), const SizedBox(height: 8),
-      _input(_name, 'Enter your full name', Icons.person_outline_rounded, validator: (v) =>
-        v == null || v.trim().length < 2 ? 'Please enter your name' : null),
-      const SizedBox(height: 18), _label('EMAIL ADDRESS'), const SizedBox(height: 8),
-      _input(_email, 'you@example.com', Icons.mail_outline_rounded, keyboard: TextInputType.emailAddress,
-        validator: (v) { final e = v?.trim() ?? ''; if (e.isEmpty) return 'Please enter your email';
-          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(e)) return 'Enter a valid email address'; return null; }),
-      const SizedBox(height: 18), _label('SUBJECT'), const SizedBox(height: 8),
-      _input(_subject, 'What would you like to talk about?', Icons.short_text_rounded,
-        validator: (v) => v == null || v.trim().isEmpty ? 'Please enter a subject' : null),
-      const SizedBox(height: 18), _label('YOUR MESSAGE'), const SizedBox(height: 8),
-      _input(_message, 'Write your message here...', Icons.notes_rounded, maxLines: 5,
-        validator: (v) => v == null || v.trim().length < 10 ? 'Please enter at least 10 characters' : null),
-      const SizedBox(height: 23), SizedBox(width: double.infinity, height: 54,
-        child: FilledButton(onPressed: _submitting ? null : _submit,
-          style: FilledButton.styleFrom(backgroundColor: colours.burgundy, foregroundColor: Colors.white,
-            disabledBackgroundColor: colours.muted, elevation: 3, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11))),
-          child: _submitting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('SEND MESSAGE', style: TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w900)),
-              SizedBox(width: 11), Icon(Icons.arrow_forward_rounded, size: 18),
-            ]))),
-      const SizedBox(height: 12), const Center(child: Text('Your details are used only to respond to your enquiry.',
-        textAlign: TextAlign.center, style: TextStyle(color: colours.muted, fontSize: 10))),
-    ])),
+  Widget _formCard(bool compact) => AnimatedBuilder(
+    animation: _contactUsController,
+    builder: (context, _) {
+      final submitting = _contactUsController.isSubmitting;
+      return Container(
+        padding: EdgeInsets.all(compact ? 20 : 32),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: colours.gold.withOpacity(.20)),
+          boxShadow: [
+            BoxShadow(
+              color: colours.deepBurgundy.withOpacity(.09),
+              blurRadius: 38,
+              offset: const Offset(0, 18),
+            ),
+          ],
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Send us a message',
+                style: TextStyle(
+                  color: colours.deepBurgundy,
+                  fontSize: compact ? 23 : 27,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -.5,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Fill in the details below and our team will get back to you.',
+                style: TextStyle(color: colours.muted, fontSize: 12, height: 1.6),
+              ),
+              const SizedBox(height: 25),
+              _label('FULL NAME'),
+              const SizedBox(height: 8),
+              _input(
+                _name,
+                'Enter your full name',
+                Icons.person_outline_rounded,
+                maxLength: 150,
+                textCapitalization: TextCapitalization.words,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Please enter your full name'
+                    : null,
+              ),
+              const SizedBox(height: 18),
+              _label('PHONE NUMBER'),
+              const SizedBox(height: 8),
+              _input(
+                _phone,
+                'Enter your phone number',
+                Icons.phone_outlined,
+                keyboard: TextInputType.phone,
+                maxLength: 20,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Please enter your phone number'
+                    : null,
+              ),
+              const SizedBox(height: 18),
+              _label('EMAIL ADDRESS'),
+              const SizedBox(height: 8),
+              _input(
+                _email,
+                'you@example.com',
+                Icons.mail_outline_rounded,
+                keyboard: TextInputType.emailAddress,
+                validator: (value) {
+                  final email = value?.trim() ?? '';
+                  if (email.isEmpty) return 'Please enter your email';
+                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+                    return 'Enter a valid email address';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 18),
+              _label('SUBJECT'),
+              const SizedBox(height: 8),
+              _input(
+                _subject,
+                'What would you like to talk about?',
+                Icons.short_text_rounded,
+                maxLength: 200,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Please enter a subject'
+                    : null,
+              ),
+              const SizedBox(height: 18),
+              _label('YOUR MESSAGE'),
+              const SizedBox(height: 8),
+              _input(
+                _message,
+                'Write your message here...',
+                Icons.notes_rounded,
+                maxLines: 5,
+                maxLength: 5000,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Please enter your message'
+                    : null,
+              ),
+              const SizedBox(height: 23),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: FilledButton(
+                  onPressed: submitting ? null : _submit,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colours.burgundy,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: colours.muted,
+                    elevation: 3,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                  ),
+                  child: submitting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'SEND MESSAGE',
+                              style: TextStyle(
+                                fontSize: 11,
+                                letterSpacing: 1.1,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            SizedBox(width: 11),
+                            Icon(Icons.arrow_forward_rounded, size: 18),
+                          ],
+                        ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Center(
+                child: Text(
+                  'Your details are used only to respond to your enquiry.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colours.muted, fontSize: 10),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 
-  Widget _label(String text) => Text(text, style: const TextStyle(color: colours.burgundy,
-    fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w900));
+  Widget _label(String text) => RichText(
+    text: TextSpan(
+      children: [
+        TextSpan(
+          text: text,
+          style: const TextStyle(
+            color: colours.burgundy,
+            fontSize: 9,
+            letterSpacing: 1.1,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const TextSpan(
+          text: ' *',
+          style: TextStyle(
+            color: Colors.red,
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    ),
+  );
 
-  Widget _input(TextEditingController controller, String hint, IconData icon, {
-    String? Function(String?)? validator, TextInputType? keyboard, int maxLines = 1,
+  Widget _input(
+    TextEditingController controller,
+    String hint,
+    IconData icon, {
+    String? Function(String?)? validator,
+    TextInputType? keyboard,
+    int maxLines = 1,
+    int? maxLength,
+    TextCapitalization textCapitalization = TextCapitalization.none,
   }) => TextFormField(
-    controller: controller, keyboardType: keyboard, maxLines: maxLines, validator: validator,
-    style: const TextStyle(color: const Color(0xFF292329), fontSize: 13),
+    controller: controller,
+    keyboardType: keyboard,
+    textCapitalization: textCapitalization,
+    maxLines: maxLines,
+    maxLength: maxLength,
+    inputFormatters: maxLength == null
+        ? null
+        : [LengthLimitingTextInputFormatter(maxLength)],
+    validator: validator,
+    style: const TextStyle(color: Color(0xFF292329), fontSize: 13),
     decoration: InputDecoration(
-      hintText: hint, hintStyle: const TextStyle(color: Color(0xFFB0A5A1), fontSize: 12),
-      prefixIcon: Padding(padding: EdgeInsets.only(bottom: maxLines > 1 ? 72 : 0), child: Icon(icon, color: colours.muted, size: 19)),
-      filled: true, fillColor: const Color(0xFFFAF8F6),
+      hintText: hint,
+      hintStyle: const TextStyle(color: Color(0xFFB0A5A1), fontSize: 12),
+      counterText: '',
+      prefixIcon: Padding(
+        padding: EdgeInsets.only(bottom: maxLines > 1 ? 72 : 0),
+        child: Icon(icon, color: colours.muted, size: 19),
+      ),
+      filled: true,
+      fillColor: const Color(0xFFFAF8F6),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       border: _inputBorder(const Color(0xFFECE2DC)),
       enabledBorder: _inputBorder(const Color(0xFFECE2DC)),
       focusedBorder: _inputBorder(colours.gold, width: 1.4),
-      errorBorder: _inputBorder(Colors.redAccent), focusedErrorBorder: _inputBorder(Colors.redAccent, width: 1.3),
+      errorBorder: _inputBorder(Colors.redAccent),
+      focusedErrorBorder: _inputBorder(Colors.redAccent, width: 1.3),
     ),
   );
 

@@ -12,28 +12,18 @@ class ShopController extends ChangeNotifier {
 
   final ShopService _service;
   final bool _ownsService;
-
-  // PRODUCTS
   List<ProductModel> allProducts = [];
   List<ProductModel> filteredProducts = [];
-
-  // CATEGORIES
   List<CategoryModel> categories = [];
-
-  // LOADING STATES
   bool isLoading = false;
   bool isCategoriesLoading = false;
-
   String? error;
   String? categoryError;
-
-  // FILTER STATES
   String searchText = '';
   String selectedFilter = 'All';
   int? selectedCategoryId;
   String selectedSort = 'Featured';
   bool featuredOnly = false;
-
   bool _disposed = false;
 
   // FETCH PRODUCTS
@@ -72,7 +62,6 @@ class ShopController extends ChangeNotifier {
       _notify();
     }
   }
-
   // LOAD PRODUCTS AND CATEGORIES
   Future<void> loadShopData() async {
     await Future.wait([
@@ -93,7 +82,6 @@ class ShopController extends ChangeNotifier {
     applyFilters();
   }
 
-  // SEARCH
   void setSearch(String value) {
     searchText = value;
     applyFilters();
@@ -118,7 +106,6 @@ class ShopController extends ChangeNotifier {
     applyFilters();
   }
 
-  // SORT
   void setSort(String value) {
     selectedSort = value;
     applyFilters();

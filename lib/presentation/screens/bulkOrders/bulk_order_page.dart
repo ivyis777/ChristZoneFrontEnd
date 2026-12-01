@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/storage/colours.dart';
 import '../../../data/controllers/bulk_order_controller.dart';
 import '../../../data/controllers/login_controller.dart';
@@ -13,10 +14,6 @@ import '../contactUs/contact_us_page.dart';
 import '../login/login_page.dart';
 import '../orders/my_orders_page.dart';
 
-/// Bulk enquiry page for CHRIST ZONE.
-///
-/// Loads active bulk products from the API and submits enquiries directly
-/// through BulkOrderController. This page does not use the normal cart.
 class ChristZoneBulkOrdersPage extends StatefulWidget {
   const ChristZoneBulkOrdersPage({super.key});
 
@@ -36,7 +33,6 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
   final _stateController = TextEditingController();
   final _countryController = TextEditingController();
   final _pincodeController = TextEditingController();
-
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   final BulkOrderController _controller = BulkOrderController.instance;
@@ -48,11 +44,7 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
 
   String _search = '';
   String _category = 'All';
-
-  // Exclude customizable products from the Bulk Orders selection.
-  List<BulkOrderProductModel> get _products =>
-      _controller.products.where((product) => !product.isCustomizable).toList();
-
+  List<BulkOrderProductModel> get _products =>  _controller.products.where((product) => !product.isCustomizable).toList();
   List<String> get _categories {
     final values = _products
         .map((product) => product.category)
@@ -63,19 +55,13 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
     return ['All', ...values];
   }
 
-  int get _selectedProductCount =>
-      _quantities.values.where((quantity) => quantity > 0).length;
-
-  int get _totalUnits =>
-      _quantities.values.fold(0, (total, quantity) => total + quantity);
+  int get _selectedProductCount => _quantities.values.where((quantity) => quantity > 0).length;
+  int get _totalUnits => _quantities.values.fold(0, (total, quantity) => total + quantity);
 
   List<BulkOrderProductModel> get _visibleProducts => _products.where((product) {
-        final matchesCategory = _category == 'All' ||
-            product.category.toLowerCase() == _category.toLowerCase();
+        final matchesCategory = _category == 'All' ||  product.category.toLowerCase() == _category.toLowerCase();
         final query = _search.trim().toLowerCase();
-        final matchesSearch = query.isEmpty ||
-            product.name.toLowerCase().contains(query) ||
-            product.category.toLowerCase().contains(query);
+        final matchesSearch = query.isEmpty || product.name.toLowerCase().contains(query) || product.category.toLowerCase().contains(query);
         return matchesCategory && matchesSearch;
       }).toList();
 
@@ -174,7 +160,10 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
   }
 
   Future<void> _submitEnquiry() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      _showSnack('Please fill in all required fields correctly.', error: true);
+      return;
+    }
     if (_selectedProductCount == 0) {
       _showSnack('Select at least one product and quantity.', error: true);
       return;
@@ -237,8 +226,6 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
         _emailController.clear();
         _messageController.clear();
       });
-
-      // Redirect to My Orders only after the API confirms submission.
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => const MyOrdersPage(),
@@ -258,9 +245,8 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) => Scaffold(
-      backgroundColor: colours.cream,
-      body: SingleChildScrollView(
-        child: Column(
+        backgroundColor: colours.cream,
+        body: Column(
           children: [
             ChristZoneAppBar(
               activePage: 'Bulk Orders',
@@ -304,18 +290,26 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
                 );
               },
             ),
-            _buildHero(context),
-            _buildProductSection(context),
-            _buildEnquirySection(context),
-            _buildHowItWorks(context),
-            _buildContactStrip(context),
-            ChristZoneFooter(
-              onLinkTap: (label) => _showSnack('$label page will be connected here.'),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    _buildHero(context),
+                    _buildProductSection(context),
+                    _buildEnquirySection(context),
+                    _buildHowItWorks(context),
+                    _buildContactStrip(context),
+                    ChristZoneFooter(
+                      onLinkTap: (label) =>
+                          _showSnack('$label page will be connected here.'),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
       ),
-    ),
     );
   }
 
@@ -465,7 +459,7 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
             if (_controller.isLoadingProducts)
               const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: colours.burgundy))),
             if (!_controller.isLoadingProducts && _controller.errorMessage != null && _products.isEmpty)
-              Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(children: [Text(_controller.errorMessage!, style: const TextStyle(color: colours.muted)), const SizedBox(height: 12), OutlinedButton(onPressed: () => _controller.fetchBulkProducts(forceRefresh: true), child: const Text('Retry'))]))),
+              Center(child: Padding(padding: const EdgeInsets.all(18), child: Column(children: [Text(_controller.errorMessage!, style: const TextStyle(color: colours.muted)), const SizedBox(height: 12), OutlinedButton(onPressed: () => _controller.fetchBulkProducts(forceRefresh: true), child: const Text('Retry'))]))),
             if (!_controller.isLoadingProducts && _products.isNotEmpty) LayoutBuilder(builder: (context, constraints) {
               final cardWidth = (constraints.maxWidth - (columns - 1) * 20) / columns;
               return Wrap(spacing: 20, runSpacing: 20, children: _visibleProducts.map((product) => SizedBox(
@@ -556,116 +550,201 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
   Widget _benefitLine(IconData icon, String label) => Padding(padding: const EdgeInsets.only(bottom: 14), child: Row(children: [Container(width: 34, height: 34, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Icon(icon, size: 17, color: colours.burgundy)), const SizedBox(width: 11), Expanded(child: Text(label, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600)))]));
 
   Widget _enquiryForm() => Container(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), boxShadow: [BoxShadow(color: colours.deepBurgundy.withOpacity(.07), blurRadius: 30, offset: const Offset(0, 12))]),
         child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Your details', style: TextStyle(color: colours.deepBurgundy, fontWeight: FontWeight.w700, fontSize: 20)),
           const SizedBox(height: 5),
           const Text('We’ll use these details to respond to your enquiry.', style: TextStyle(color: colours.muted, fontSize: 12)),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
 
-          _fieldLabel('FULL NAME'),
-          TextFormField(
-            controller: _nameController,
-            textCapitalization: TextCapitalization.words,
-            decoration: _inputDecoration('Your full name', Icons.person_outline),
+          _buildResponsiveFieldPair(
+            _buildLabeledField(
+              'FULL NAME',
+              TextFormField(
+                controller: _nameController,
+                keyboardType: TextInputType.text,
+                textCapitalization: TextCapitalization.words,
+                validator: (value) => _requiredValidator(value, 'Full name'),
+                decoration: _inputDecoration('Your full name', Icons.person_outline),
+              ),
+              required: true,
+            ),
+            _buildLabeledField(
+              'PHONE NUMBER',
+              TextFormField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                 inputFormatters: [
+    FilteringTextInputFormatter.digitsOnly,
+    LengthLimitingTextInputFormatter(10),
+  ],
+                validator: (value) {
+                  final phone = value?.trim() ?? '';
+                  if (phone.isEmpty) return 'Phone number is required.';
+                  if (!RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) {
+                    return 'Enter a valid 10-digit mobile number.';
+                  }
+                  return null;
+                },
+                decoration: _inputDecoration('Your phone number', Icons.phone_outlined),
+              ),
+              required: true,
+            ),
           ),
-          const SizedBox(height: 16),
-
-          _fieldLabel('PHONE NUMBER'),
-          TextFormField(
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            validator: (value) {
-              final phone = value?.trim() ?? '';
-              return phone.isNotEmpty && phone.length <= 20
-                  ? null
-                  : 'Enter a valid phone number.';
-            },
-            decoration: _inputDecoration('Your phone number', Icons.phone_outlined),
+          const SizedBox(height: 12),
+          _buildResponsiveFieldPair(
+            _buildLabeledField(
+              'EMAIL ADDRESS',
+              TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  final email = value?.trim() ?? '';
+                  if (email.isEmpty) return 'Email address is required.';
+                  return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)
+                      ? null
+                      : 'Enter a valid email address.';
+                },
+                decoration: _inputDecoration('you@example.com', Icons.mail_outline),
+              ),
+              required: true,
+            ),
+            _buildLabeledField(
+              'PINCODE',
+              TextFormField(
+                controller: _pincodeController,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+  FilteringTextInputFormatter.digitsOnly,
+  LengthLimitingTextInputFormatter(6),
+],
+                validator: (value) {
+                  final pincode = value?.trim() ?? '';
+                  if (pincode.isEmpty) return 'Pincode is required.';
+                  if (!RegExp(r'^\d{6}$').hasMatch(pincode)) {
+                    return 'Enter a valid 6-digit pincode.';
+                  }
+                  return null;
+                },
+                decoration: _inputDecoration('Your pincode', Icons.markunread_mailbox_outlined),
+              ),
+              required: true,
+            ),
           ),
-          const SizedBox(height: 16),
-
-         
-_fieldLabel('EMAIL ADDRESS'),
-TextFormField(
-  controller: _emailController,
-  keyboardType: TextInputType.emailAddress,
-  validator: (value) {
-    final email = value?.trim() ?? '';
-
-    return RegExp(
-      r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-    ).hasMatch(email)
-        ? null
-        : 'Enter a valid email address.';
-  },
-  decoration: _inputDecoration(
-    'you@example.com',
-    Icons.mail_outline,
-  ),
-),
-
-          const SizedBox(height: 16),
-
-          _fieldLabel('ADDRESS'),
-          TextFormField(
-            controller: _addressController,
-            maxLines: 2,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: _inputDecoration('House number, street, area', Icons.location_on_outlined),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            'ADDRESS',
+            TextFormField(
+              controller: _addressController,
+              maxLines: 2,
+              textCapitalization: TextCapitalization.sentences,
+              validator: (value) => _requiredValidator(value, 'Address'),
+              decoration: _inputDecoration('House number, street, area', Icons.location_on_outlined),
+            ),
+            required: true,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          _buildResponsiveFieldPair(
+            _buildLabeledField(
+              'CITY',
+              TextFormField(
+                controller: _cityController,
 
-          _fieldLabel('CITY'),
-          TextFormField(
-            controller: _cityController,
-            textCapitalization: TextCapitalization.words,
-            decoration: _inputDecoration('Your city', Icons.location_city_outlined),
+                textCapitalization: TextCapitalization.words,
+                validator: (value) => _requiredValidator(value, 'City'),
+                decoration: _inputDecoration('Your city', Icons.location_city_outlined),
+              ),
+              required: true,
+            ),
+            _buildLabeledField(
+              'STATE',
+              TextFormField(
+                controller: _stateController,
+                  keyboardType: TextInputType.text,
+                textCapitalization: TextCapitalization.words,
+                validator: (value) => _requiredValidator(value, 'State'),
+                decoration: _inputDecoration('Your state', Icons.map_outlined),
+              ),
+              required: true,
+            ),
           ),
-          const SizedBox(height: 16),
-
-          _fieldLabel('STATE'),
-          TextFormField(
-            controller: _stateController,
-            textCapitalization: TextCapitalization.words,
-            decoration: _inputDecoration('Your state', Icons.map_outlined),
+          const SizedBox(height: 12),
+          _buildLabeledField(
+            'COUNTRY',
+            TextFormField(
+              controller: _countryController,
+                keyboardType: TextInputType.text,
+              textCapitalization: TextCapitalization.words,
+              validator: (value) => _requiredValidator(value, 'Country'),
+              decoration: _inputDecoration('Your country', Icons.public_outlined),
+            ),
+            required: true,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
-          _fieldLabel('COUNTRY'),
-          TextFormField(
-            controller: _countryController,
-            textCapitalization: TextCapitalization.words,
-            decoration: _inputDecoration('Your country', Icons.public_outlined),
-          ),
-          const SizedBox(height: 16),
-
-          _fieldLabel('PINCODE'),
-          TextFormField(
-            controller: _pincodeController,
-            keyboardType: TextInputType.number,
-            decoration: _inputDecoration('Your pincode', Icons.markunread_mailbox_outlined),
-          ),
-          const SizedBox(height: 16),
-
-          _fieldLabel('ADDITIONAL REQUIREMENTS'),
-          TextFormField(controller: _messageController, maxLines: 3, validator: (value) => (value == null || value.trim().isEmpty) ? 'Please describe your quantity and requirements.' : null, decoration: _inputDecoration('Mention quantities, event details, delivery or customisation...', Icons.notes_outlined)),
-          const SizedBox(height: 20),
+          _fieldLabel('ADDITIONAL REQUIREMENTS', required: true),
+          TextFormField(controller: _messageController, maxLines: 3, validator: (value) => _requiredValidator(value, 'Additional requirements'), decoration: _inputDecoration('Mention quantities, event details, delivery or customisation...', Icons.notes_outlined)),
+          const SizedBox(height: 14),
           _selectedProductsPreview(),
           const SizedBox(height: 14),
           Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFF8F3ED), borderRadius: BorderRadius.circular(13)), child: Row(children: [const Icon(Icons.inventory_2_outlined, color: colours.burgundy, size: 19), const SizedBox(width: 10), Expanded(child: Text('$_selectedProductCount products selected  •  $_totalUnits total units', style: const TextStyle(color: colours.burgundy, fontSize: 12, fontWeight: FontWeight.w700)))])),
-          const SizedBox(height: 18),
-          SizedBox(width: double.infinity, child: ElevatedButton.icon(
+          const SizedBox(height: 14),
+          Center(
+            child: SizedBox(
+              width: 280,
+              child: ElevatedButton.icon(
             onPressed: _controller.isSubmitting ? null : _submitEnquiry,
             icon: _controller.isSubmitting ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.send_rounded, size: 17),
             label: Text(_controller.isSubmitting ? 'SENDING ENQUIRY...' : 'SUBMIT BULK ENQUIRY'),
-            style: ElevatedButton.styleFrom(backgroundColor: colours.burgundy, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 18), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w800)),
-          )),
+            style: ElevatedButton.styleFrom(backgroundColor: colours.burgundy, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), textStyle: const TextStyle(fontSize: 10, letterSpacing: 1.0, fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ),
           const SizedBox(height: 10),
           const Center(child: Text('No payment is taken at this stage.', style: TextStyle(color: colours.muted, fontSize: 11))),
         ])),
       );
+
+  Widget _buildResponsiveFieldPair(Widget first, Widget second) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 560) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              first,
+              const SizedBox(height: 12),
+              second,
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: 14),
+            Expanded(child: second),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildLabeledField(
+    String label,
+    Widget field, {
+    bool required = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _fieldLabel(label, required: required),
+        field,
+      ],
+    );
+  }
 
   Widget _selectedProductsPreview() {
     final selectedProducts = _products
@@ -820,15 +899,48 @@ TextFormField(
   }
 
   InputDecoration _inputDecoration(String hint, IconData icon) => InputDecoration(
-        hintText: hint, prefixIcon: Icon(icon, size: 18, color: colours.muted), hintStyle: const TextStyle(fontSize: 12, color: Color(0xFFAAA1A1)),
-        filled: true, fillColor: const Color(0xFFFAF8F6), contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+        hintText: hint, prefixIcon: Icon(icon, size: 16, color: colours.muted), hintStyle: const TextStyle(fontSize: 11, color: Color(0xFFAAA1A1)),
+        filled: true, fillColor: const Color(0xFFFAF8F6), contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(11), borderSide: BorderSide(color: Colors.brown.withOpacity(.12))),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(11), borderSide: BorderSide(color: Colors.brown.withOpacity(.12))),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(11), borderSide: const BorderSide(color: colours.gold, width: 1.5)),
         errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(11), borderSide: const BorderSide(color: Colors.redAccent)),
       );
 
-  Widget _fieldLabel(String label) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(label, style: const TextStyle(color: colours.burgundy, fontSize: 9, letterSpacing: 1.25, fontWeight: FontWeight.w800)));
+  String? _requiredValidator(String? value, String fieldName) {
+    if (value == null || value.trim().isEmpty) {
+      return '$fieldName is required.';
+    }
+    return null;
+  }
+
+  Widget _fieldLabel(String label, {bool required = false}) => Padding(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: label,
+                style: const TextStyle(
+                  color: colours.burgundy,
+                  fontSize: 9,
+                  letterSpacing: 1.25,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (required)
+                const TextSpan(
+                  text: ' *',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
 
   Widget _buildHowItWorks(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -848,7 +960,7 @@ TextFormField(
         final cardWidth = (constraints.maxWidth - (count - 1) * 16) / count;
         return Wrap(spacing: 16, runSpacing: 16, children: steps.map((step) => SizedBox(width: cardWidth, child: Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFEDE5DF))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFFF4EAE3), borderRadius: BorderRadius.circular(13)), child: Icon(step.$1, color: colours.burgundy)), const Spacer(), Text(step.$2, style: const TextStyle(color: colours.gold, fontWeight: FontWeight.w800, letterSpacing: 1.5))]),
-          const SizedBox(height: 18), Text(step.$3, style: const TextStyle(color: colours.deepBurgundy, fontWeight: FontWeight.w700, fontSize: 15)), const SizedBox(height: 8), Text(step.$4, style: const TextStyle(color: colours.muted, height: 1.6, fontSize: 12)),
+          const SizedBox(height: 14), Text(step.$3, style: const TextStyle(color: colours.deepBurgundy, fontWeight: FontWeight.w700, fontSize: 15)), const SizedBox(height: 8), Text(step.$4, style: const TextStyle(color: colours.muted, height: 1.6, fontSize: 12)),
         ])))).toList());
       }),
     ]))));

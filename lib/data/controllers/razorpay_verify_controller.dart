@@ -12,18 +12,11 @@ class RazorpayVerifyController extends GetxController {
   }) : _service = service ?? RazorpayVerifyService.instance;
 
   // PAYMENT VERIFICATION STATE
-
   final RxBool isVerifying = false.obs;
-
   final RxString errorMessage = ''.obs;
+  final Rxn<RazorpayVerifyModel> verificationResult = Rxn<RazorpayVerifyModel>();
 
-  final Rxn<RazorpayVerifyModel> verificationResult =
-      Rxn<RazorpayVerifyModel>();
-
-  // ============================================
   // VERIFY PAYMENT
-  // ============================================
-
   Future<bool> verifyPayment({
     required int orderId,
     required String paymentId,
@@ -48,19 +41,13 @@ class RazorpayVerifyController extends GetxController {
 
       return result.isPaymentSuccessful;
     } catch (e) {
-      errorMessage.value =
-          e.toString().replaceFirst('Exception: ', '');
-
+      errorMessage.value = e.toString().replaceFirst('Exception: ', '');
       return false;
     } finally {
       isVerifying.value = false;
     }
   }
-
-  // ============================================
   // CLEAR VERIFICATION DATA
-  // ============================================
-
   void clearVerificationData() {
     verificationResult.value = null;
     errorMessage.value = '';

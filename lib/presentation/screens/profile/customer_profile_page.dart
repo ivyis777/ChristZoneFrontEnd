@@ -17,20 +17,15 @@ class CustomerProfilePage extends StatefulWidget {
 }
 
 class _CustomerProfilePageState extends State<CustomerProfilePage> {
-  final CustomerProfileController controller =
-      CustomerProfileController.instance;
+  final CustomerProfileController controller = CustomerProfileController.instance;
 
-  final TextEditingController firstNameController =
-      TextEditingController();
+  final TextEditingController firstNameController = TextEditingController();
 
-  final TextEditingController lastNameController =
-      TextEditingController();
+  final TextEditingController lastNameController = TextEditingController();
 
-  final TextEditingController mobileController =
-      TextEditingController();
+  final TextEditingController mobileController = TextEditingController();
 
-  final TextEditingController dobController =
-      TextEditingController();
+  final TextEditingController dobController = TextEditingController();
 
   String? selectedGender;
 
@@ -71,8 +66,6 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
     dobController.dispose();
     super.dispose();
   }
-
-  // SELECT DATE OF BIRTH
   Future<void> _selectDate() async {
     DateTime initialDate = DateTime(2000, 1, 1);
 
@@ -112,7 +105,6 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
     }
   }
 
-  // UPDATE PROFILE
   Future<void> _saveProfile() async {
     final firstName = firstNameController.text.trim();
     final lastName = lastNameController.text.trim();
@@ -167,7 +159,6 @@ if (success) {
     );
   }
 
-  // SECTION TITLE
   Widget _sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16, top: 24),
@@ -195,7 +186,6 @@ if (success) {
     );
   }
 
-  // INPUT FIELD
   Widget _buildTextField({
     required String label,
     required TextEditingController textController,
@@ -260,8 +250,6 @@ if (success) {
       ],
     );
   }
-
-  // GENDER DROPDOWN
   Widget _buildGenderDropdown() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,7 +308,6 @@ if (success) {
     );
   }
 
-  // VERIFICATION STATUS
   Widget _verificationRow(String title, bool verified) {
     return Row(
       children: [
@@ -350,8 +337,6 @@ if (success) {
       ],
     );
   }
-
-  // PROFILE CONTENT
   Widget _buildProfileContent(CustomerProfileModel profile) {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
@@ -448,10 +433,7 @@ if (success) {
                   ],
                 ),
               ),
-
-              // PERSONAL INFORMATION
               _sectionTitle('Personal Information'),
-
               _buildTextField(
                 label: 'First Name',
                 textController: firstNameController,
@@ -511,9 +493,7 @@ if (success) {
                 onTap: _selectDate,
               ),
 
-              // ACCOUNT VERIFICATION
               _sectionTitle('Account Verification'),
-
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -528,8 +508,6 @@ if (success) {
               ),
 
               const SizedBox(height: 28),
-
-              // SAVE BUTTON
               SizedBox(
                 width: double.infinity,
                 height: 54,
@@ -646,7 +624,6 @@ Widget _buildGuestContent() {
           LoginController.instance,
         ]),
         builder: (context, child) {
-          // Login state takes priority over any profile data left in memory.
           if (!LoginController.instance.isLoggedIn) {
             return _buildGuestContent();
           }

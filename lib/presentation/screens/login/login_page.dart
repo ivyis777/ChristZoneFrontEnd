@@ -12,7 +12,7 @@ import '../shop/shop_page.dart';
 import '../wishlist/wishlist_page.dart';
 import '../widgets/appbar.dart';
 import 'otp_verification_page.dart';
-import '../admin/admin_customization_enquiries_page.dart';
+import 'forgot_reset_password_page.dart';
 
 class ChristZoneLoginPage extends StatefulWidget {
   const ChristZoneLoginPage({
@@ -35,6 +35,7 @@ class _ChristZoneLoginPageState extends State<ChristZoneLoginPage>
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _mobileController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -87,6 +88,7 @@ class _ChristZoneLoginPageState extends State<ChristZoneLoginPage>
     _firstNameController.dispose();
     _lastNameController.dispose();
     _emailController.dispose();
+    _mobileController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -153,9 +155,13 @@ class _ChristZoneLoginPageState extends State<ChristZoneLoginPage>
     );
   }
 
-  // --------------------------------------------------
-  // LOGIN API INTEGRATION
-  // --------------------------------------------------
+  void _openForgotPassword() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ForgotResetPasswordPage(),
+      ),
+    );
+  }
 
 Future<void> _login() async {
   if (!_formKey.currentState!.validate()) return;
@@ -199,12 +205,6 @@ if (success) {
   }
 }
 
-// 
-
-  // --------------------------------------------------
-  // REGISTER API INTEGRATION
-  // --------------------------------------------------
-
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -220,6 +220,7 @@ if (success) {
         firstName: _firstNameController.text.trim(),
         lastName: _lastNameController.text.trim(),
         email: _emailController.text.trim(),
+        mobile: _mobileController.text.trim(),
         password: _passwordController.text,
         confirmPassword: _confirmPasswordController.text,
       );
@@ -288,9 +289,6 @@ if (success) {
     }
   }
 
-  // SNACKBAR
-  // --------------------------------------------------
-
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -303,47 +301,40 @@ if (success) {
       );
   }
 
-  // --------------------------------------------------
-  // MAIN UI
-  // --------------------------------------------------
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: colours.cream,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            ChristZoneAppBar(
-              activePage: 'Login',
-              onHomeTap: _openHome,
-              onShopTap: _openShop,
-              onBulkOrdersTap: _openBulkOrders,
-              onAboutUsTap: _openAboutUs,
-              onContactUsTap: _openContactUs,
-              onWishlistTap: _openWishlist,
-              onCartTap: _openCart,
-              onSearchSubmitted: (value) {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ShopPage(
-                      initialSearch: value,
-                    ),
+      body: Column(
+        children: [
+          ChristZoneAppBar(
+            activePage: 'Login',
+            onHomeTap: _openHome,
+            onShopTap: _openShop,
+            onBulkOrdersTap: _openBulkOrders,
+            onAboutUsTap: _openAboutUs,
+            onContactUsTap: _openContactUs,
+            onWishlistTap: _openWishlist,
+            onCartTap: _openCart,
+            onSearchSubmitted: (value) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ShopPage(
+                    initialSearch: value,
                   ),
-                );
-              },
+                ),
+              );
+            },
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: _buildLoginHero(),
             ),
-
-            _buildLoginHero(),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
-
-  // --------------------------------------------------
-  // HERO SECTION
-  // --------------------------------------------------
 
   Widget _buildLoginHero() {
     return LayoutBuilder(
@@ -453,11 +444,6 @@ if (success) {
       },
     );
   }
-
-  // --------------------------------------------------
-  // ANIMATED BACKGROUND CIRCLE
-  // --------------------------------------------------
-
   Widget _glowCircle(double size, Color color) {
     return IgnorePointer(
       child: Container(
@@ -475,11 +461,6 @@ if (success) {
       ),
     );
   }
-
-  // --------------------------------------------------
-  // WELCOME TEXT
-  // --------------------------------------------------
-
   Widget _buildWelcomeCopy({
     required bool compact,
   }) {
@@ -601,11 +582,6 @@ if (success) {
       ],
     );
   }
-
-  // --------------------------------------------------
-  // LOGIN AND REGISTER CARD
-  // --------------------------------------------------
-
   Widget _buildLoginCard() {
     return Container(
       width: double.infinity,
@@ -662,8 +638,6 @@ if (success) {
             ),
 
             const SizedBox(height: 20),
-
-            // TITLE
             Center(
               child: Text(
                 _isRegister
@@ -794,6 +768,43 @@ if (success) {
               ),
             ),
 
+            if (_isRegister) ...[
+              const SizedBox(height: 20),
+
+              _fieldLabel('MOBILE NUMBER'),
+              const SizedBox(height: 9),
+
+              TextFormField(
+                controller: _mobileController,
+                forceErrorText: _isRegister
+                    ? _backendFieldError('mobile')
+                    : null,
+                onChanged: (_) => _clearBackendFieldError('mobile'),
+                keyboardType: TextInputType.phone,
+                maxLength: 10,
+                textInputAction: TextInputAction.next,
+                validator: (value) {
+                  final mobile = value?.trim() ?? '';
+
+                  if (mobile.isEmpty) {
+                    return 'Please enter your mobile number.';
+                  }
+
+                  if (!RegExp(r'^[6-9]\d{9}$').hasMatch(mobile)) {
+                    return 'Enter a valid 10-digit mobile number.';
+                  }
+
+                  return null;
+                },
+                decoration: _inputDecoration(
+                  hint: 'Enter your mobile number',
+                  icon: Icons.phone_android,
+                ).copyWith(
+                  counterText: '',
+                ),
+              ),
+            ],
+
             const SizedBox(height: 20),
 
             // PASSWORD FIELD
@@ -820,9 +831,9 @@ if (success) {
                 return null;
               },
               decoration: _inputDecoration(
-                hint: 'Enter your password',
-                icon: Icons.lock_outline_rounded,
-              ).copyWith(
+  hint: 'abcde@123',
+  icon: Icons.lock_outline_rounded,
+).copyWith(
                 suffixIcon: IconButton(
                   onPressed: () {
                     setState(() {
@@ -864,7 +875,7 @@ if (success) {
                   return null;
                 },
                 decoration: _inputDecoration(
-                  hint: 'Re-enter your password',
+                  hint: 'Re-enter the same password to confirm',
                   icon: Icons.lock_outline_rounded,
                 ).copyWith(
                   suffixIcon: IconButton(
@@ -926,6 +937,29 @@ if (success) {
                       ),
               ),
             ),
+
+            if (!_isRegister) ...[
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _isSubmitting ? null : _openForgotPassword,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colours.burgundy,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
+                  ),
+                  child: const Text(
+                    'Forgot Password?',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
 
             const SizedBox(height: 20),
 
@@ -1030,11 +1064,6 @@ if (success) {
       ),
     );
   }
-
-  // --------------------------------------------------
-  // FIELD LABEL
-  // --------------------------------------------------
-
   Widget _fieldLabel(String label) {
     return Text(
       label,
@@ -1046,11 +1075,6 @@ if (success) {
       ),
     );
   }
-
-  // --------------------------------------------------
-  // INPUT DECORATION
-  // --------------------------------------------------
-
   InputDecoration _inputDecoration({
     required String hint,
     required IconData icon,

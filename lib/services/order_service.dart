@@ -82,30 +82,11 @@ class OrderService {
 
     return OrderModel.fromJson(orderJson);
   }
-
-  // ============================================
-  // CREATE ORDER — DEBUG MODE
-  // Sends only shipping_address. Billing address and order notes
-  // are intentionally omitted because the backend says they are optional.
-  // ============================================
-
   Future<OrderModel> createOrder(CreateOrderRequest request) async {
     final uri = Uri.parse(AppUrl.createOrder);
     final headers = await _headers;
 
-    final requestBody = <String, dynamic>{
-      'shipping_address': request.shippingAddress.trim(),
-      'billing_address': request.shippingAddress.trim(),
-    };
-
-    // debugPrint('');
-    // debugPrint('========== CREATE ORDER REQUEST ==========');
-    // debugPrint('[CREATE ORDER] Method: POST');
-    // debugPrint('[CREATE ORDER] URL: $uri');
-    // debugPrint('[CREATE ORDER] Headers: ${_safeHeaders(headers)}');
-    // debugPrint('[CREATE ORDER] Request body: ${jsonEncode(requestBody)}');
-    // debugPrint('==========================================');
-
+    final requestBody = request.toJson();
     final response = await _client.post(
       uri,
       headers: headers,
@@ -120,12 +101,6 @@ class OrderService {
       debugPrint('[CREATE ORDER] ERROR: Response root is not a JSON object.');
       throw Exception('Unexpected create order response format.');
     }
-
-    // debugPrint('[CREATE ORDER] Root response keys: ${decoded.keys.toList()}');
-    // debugPrint('[CREATE ORDER] Message: ${decoded['message']}');
-
-    // The backend response supplied by you is:
-    // { "message": "...", "data": { ...order fields... } }
     final dynamic rawData = decoded['data'];
     if (rawData is! Map) {
       debugPrint('[CREATE ORDER] ERROR: "data" is missing or is not an object.');
@@ -137,29 +112,24 @@ class OrderService {
 
     final orderJson = Map<String, dynamic>.from(rawData);
 
-    // debugPrint('========== CREATE ORDER PARSED DATA ==========');
-    // debugPrint('[CREATE ORDER] order_id: ${orderJson['order_id']}');
-    // debugPrint('[CREATE ORDER] order_number: ${orderJson['order_number']}');
-    // debugPrint('[CREATE ORDER] total_amount: ${orderJson['total_amount']}');
-    // debugPrint('[CREATE ORDER] final_amount: ${orderJson['final_amount']}');
-    // debugPrint('[CREATE ORDER] order_status: ${orderJson['order_status']}');
-    // debugPrint('[CREATE ORDER] razorpay_order_id: ${orderJson['razorpay_order_id']}');
-    // debugPrint('[CREATE ORDER] razorpay_payment_id: ${orderJson['razorpay_payment_id']}');
-    // debugPrint('[CREATE ORDER] items count: ${(orderJson['items'] is List) ? (orderJson['items'] as List).length : 'not provided'}');
-    // debugPrint('==============================================');
+    debugPrint('========== CREATE ORDER PARSED DATA ==========');
+    debugPrint('[CREATE ORDER] order_id: ${orderJson['order_id']}');
+    debugPrint('[CREATE ORDER] order_number: ${orderJson['order_number']}');
+    debugPrint('[CREATE ORDER] total_amount: ${orderJson['total_amount']}');
+    debugPrint('[CREATE ORDER] final_amount: ${orderJson['final_amount']}');
+    debugPrint('[CREATE ORDER] order_status: ${orderJson['order_status']}');
+    debugPrint('[CREATE ORDER] razorpay_order_id: ${orderJson['razorpay_order_id']}');
+    debugPrint('[CREATE ORDER] razorpay_payment_id: ${orderJson['razorpay_payment_id']}');
+    debugPrint('[CREATE ORDER] items count: ${(orderJson['items'] is List) ? (orderJson['items'] as List).length : 'not provided'}');
+    debugPrint('==============================================');
 
     final order = OrderModel.fromJson(orderJson);
 
-    // debugPrint('[CREATE ORDER] Model parsing completed successfully.');
-    // debugPrint('[CREATE ORDER] Parsed model orderId: ${order.orderId}');
+    debugPrint('[CREATE ORDER] Model parsing completed successfully.');
+    debugPrint('[CREATE ORDER] Parsed model orderId: ${order.orderId}');
 
     return order;
   }
-
-  // ============================================
-  // CANCEL ORDER
-  // ============================================
-
   Future<CancelOrderResponse> cancelOrder(int orderId) async {
     final response = await _client.patch(
       Uri.parse(AppUrl.cancelOrder(orderId)),
@@ -175,11 +145,6 @@ class OrderService {
 
     return CancelOrderResponse.fromJson(decoded);
   }
-
-  // ============================================
-  // RESPONSE HANDLING
-  // ============================================
-
   dynamic _decodeResponse(http.Response response) {
     dynamic decoded;
 

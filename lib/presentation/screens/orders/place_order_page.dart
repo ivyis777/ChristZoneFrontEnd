@@ -12,6 +12,7 @@ import '../cart/cart_screen.dart';
 import '../wishlist/wishlist_page.dart';
 import '../../../core/storage/colours.dart';
 import '../../../data/controllers/order_controller.dart';
+import '../../../data/controllers/coupon_controller.dart';
 import '../../../data/controllers/login_controller.dart';
 import '../widgets/appbar.dart';
 import '../../../data/controllers/cart_controller.dart';
@@ -51,13 +52,16 @@ class _OrdersPageState extends State<OrdersPage> {
   late final OrderController controller;
   late final RazorpayController razorpayController;
   late final RazorpayVerifyController verifyController;
+  late final CouponController couponController;
 
+  final TextEditingController _couponTextController = TextEditingController();
   final CartController cartController = CartController.instance;
   final _checkoutFormKey = GlobalKey<FormState>();
   final _shippingAddressController = TextEditingController();
   final _orderNotesController = TextEditingController();
 
   bool _isPlacingOrder = false;
+  OrderModel? _pendingOrder;
   final LocalAddressStorage _addressStorage = LocalAddressStorage();
   List<SavedDeliveryAddress> _savedAddresses = [];
 
@@ -78,6 +82,10 @@ class _OrdersPageState extends State<OrdersPage> {
     verifyController = Get.isRegistered<RazorpayVerifyController>()
         ? Get.find<RazorpayVerifyController>()
         : Get.put(RazorpayVerifyController());
+
+    couponController = Get.isRegistered<CouponController>()
+        ? Get.find<CouponController>()
+        : Get.put(CouponController());
 
     _loadSavedAddresses();
   }
@@ -120,9 +128,8 @@ class _OrdersPageState extends State<OrdersPage> {
       body: Column(
         children: [
           ChristZoneAppBar(
-            activePage: 'Orders',
-            // Use the callbacks supplied by the parent when available.
-            // Otherwise provide real navigation instead of empty callbacks.
+            activePage: 'Place Order',
+        
             onHomeTap: widget.onHomeTap ?? () {
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
@@ -516,21 +523,50 @@ class _OrdersPageState extends State<OrdersPage> {
                     );
                   }),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 18),
+
+                // Coupon code entry
+                _buildCouponSection(),
+
+                const SizedBox(height: 18),
                 Divider(color: colours.gold.withOpacity(0.35)),
                 const SizedBox(height: 14),
 
-                // Order totals
+                // Order totals. Discount and final amount come from the API.
                 _checkoutSummaryRow(
                   'Total Items',
                   '${cartController.totalQuantity}',
                 ),
                 const SizedBox(height: 12),
-                _checkoutSummaryRow(
-                  'Total Amount',
-                  _currency(cartController.totalAmount),
-                  isTotal: true,
-                ),
+                Obx(() {
+                  final applied = couponController.appliedCoupon.value;
+
+                  return Column(
+                    children: [
+                      _checkoutSummaryRow(
+                        'Total Amount',
+                        _currency(
+                          applied?.totalAmount ?? cartController.totalAmount,
+                        ),
+                      ),
+                      if (applied != null) ...[
+                        const SizedBox(height: 10),
+                        _checkoutSummaryRow(
+                          'Coupon Discount',
+                          '- ${_currency(applied.appliedDiscount)}',
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      _checkoutSummaryRow(
+                        'Final Amount',
+                        _currency(
+                          applied?.finalAmount ?? cartController.totalAmount,
+                        ),
+                        isTotal: true,
+                      ),
+                    ],
+                  );
+                }),
 
                 const SizedBox(height: 22),
                 SizedBox(
@@ -571,6 +607,165 @@ class _OrdersPageState extends State<OrdersPage> {
         );
       },
     );
+  }
+
+  // ============================================
+  // COUPON SECTION
+  // ============================================
+
+  Widget _buildCouponSection() {
+    return Obx(() {
+      final applied = couponController.appliedCoupon.value;
+      final isApplied = applied != null;
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFCF9),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: colours.gold.withOpacity(0.4)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'APPLY COUPON',
+              style: TextStyle(
+                color: colours.deepBurgundy,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1,
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (isApplied) ...[
+              Row(
+                children: [
+                  const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${applied.couponCode ?? couponController.appliedCouponCode.value} applied',
+                      style: const TextStyle(
+                        color: Colors.green,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: couponController.isRemovingCoupon.value
+                        ? null
+                        : () async {
+                            final removed = await couponController.removeCoupon();
+                            if (!mounted) return;
+                            if (removed) {
+                              _couponTextController.clear();
+                            }
+                          },
+                    child: couponController.isRemovingCoupon.value
+                        ? const SizedBox(
+                            height: 16,
+                            width: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('REMOVE'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _checkoutSummaryRow(
+                'Discount applied',
+                '- ${_currency(applied.appliedDiscount)}',
+              ),
+            ] else ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _couponTextController,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        hintText: 'Enter coupon code',
+                        isDense: true,
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 15,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(
+                            color: colours.gold.withOpacity(0.5),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(
+                            color: colours.burgundy,
+                            width: 1.4,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  SizedBox(
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: couponController.isApplyingCoupon.value
+                          ? null
+                          : () async {
+                              FocusScope.of(context).unfocus();
+                              await couponController.applyCoupon(
+                                _couponTextController.text,
+                              );
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colours.burgundy,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: couponController.isApplyingCoupon.value
+                          ? const SizedBox(
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'APPLY',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (couponController.errorMessage.value.isNotEmpty) ...[
+              const SizedBox(height: 9),
+              Text(
+                couponController.errorMessage.value,
+                style: const TextStyle(
+                  color: Colors.red,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+
+          ],
+        ),
+      );
+    });
   }
 
   // ============================================
@@ -904,26 +1099,34 @@ class _OrdersPageState extends State<OrdersPage> {
     setState(() => _isPlacingOrder = true);
 
     try {
-      // 1. Create the CHRIST ZONE order.
-      final address = _shippingAddressController.text.trim();
-      final request = CreateOrderRequest(
-        shippingAddress: address,
-        billingAddress: address,
-        orderNotes: '',
-      );
-
-      final orderCreated = await controller.createOrder(request);
-      if (!mounted) return;
-
-      if (!orderCreated) {
-        throw Exception(
-          controller.createOrderError.value.isNotEmpty
-              ? controller.createOrderError.value
-              : 'Unable to create your order.',
+      // 1. Create the store order only once. If payment was cancelled or
+      // failed earlier, reuse the same pending order on the next attempt.
+      if (_pendingOrder == null) {
+        final address = _shippingAddressController.text.trim();
+        final request = CreateOrderRequest(
+          shippingAddress: address,
+          billingAddress: address,
+          orderNotes: '',
+          couponCode: couponController.appliedCouponCode.value.isEmpty
+              ? null
+              : couponController.appliedCouponCode.value,
         );
+
+        final orderCreated = await controller.createOrder(request);
+        if (!mounted) return;
+
+        if (!orderCreated) {
+          throw Exception(
+            controller.createOrderError.value.isNotEmpty
+                ? controller.createOrderError.value
+                : 'Unable to create your order.',
+          );
+        }
+
+        _pendingOrder = controller.createdOrder.value;
       }
 
-      final order = controller.createdOrder.value;
+      final order = _pendingOrder;
       if (order == null) {
         throw Exception('Order details were not returned by the server.');
       }
@@ -957,17 +1160,18 @@ class _OrdersPageState extends State<OrdersPage> {
       if (!mounted) return;
 
       if (paymentResponse['status']?.toString() != 'success') {
+        final wasDismissed =
+            paymentResponse['status']?.toString() == 'dismissed';
         final message = paymentResponse['message']?.toString();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              message ??
-                  (paymentResponse['status'] == 'dismissed'
-                      ? 'Payment checkout was closed.'
-                      : 'Payment failed. Please try again.'),
-            ),
-            backgroundColor: Colors.orange,
-          ),
+
+        await _showPaymentFailedDialog(
+          wasDismissed
+              ? 'You cancelled the payment. '
+                  'Click PLACE ORDER again.'
+              : (message?.isNotEmpty == true
+                  ? message!
+                  : 'Your payment could not be completed. '
+                      'Your order is still pending. Please try again.'),
         );
         return;
       }
@@ -998,20 +1202,20 @@ class _OrdersPageState extends State<OrdersPage> {
         );
       }
 
-      // 5. Show success only after backend verification succeeds.
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Payment successful! Your order is confirmed.'),
-          backgroundColor: Colors.green,
-          duration: Duration(seconds: 3),
-        ),
-      );
+      // 5. Payment is confirmed by the backend. Clear the applied coupon
+      // and pending-order state only after successful verification.
+      couponController.clearCouponState();
+      _couponTextController.clear();
+      _pendingOrder = null;
+
+      // Show a success popup before navigating to My Orders.
+      await _showOrderSuccessDialog();
+      if (!mounted) return;
 
       await cartController.fetchCart();
       if (!mounted) return;
 
-      // 6. Open My Orders after successful payment.
-      // MyOrdersPage fetches the latest orders when it initializes.
+      // 6. Open My Orders after the customer acknowledges the success popup.
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => const MyOrdersPage(),
@@ -1031,6 +1235,109 @@ class _OrdersPageState extends State<OrdersPage> {
         setState(() => _isPlacingOrder = false);
       }
     }
+  }
+
+  Future<void> _showOrderSuccessDialog() async {
+    if (!mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        icon: const Icon(
+          Icons.check_circle_rounded,
+          color: Colors.green,
+          size: 54,
+        ),
+        title: Text(
+          'Order Placed Successfully!',
+          style: TextStyle(
+            color: colours.deepBurgundy,
+            fontWeight: FontWeight.bold,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        content: Text(
+          'Your payment has been confirmed and your order is placed successfully. '
+          'You can now view your order in My Orders.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: colours.muted, height: 1.45),
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colours.burgundy,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 28,
+                vertical: 12,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('VIEW MY ORDERS'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showPaymentFailedDialog(String message) async {
+    if (!mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        icon: const Icon(
+          Icons.error_outline_rounded,
+          color: Colors.red,
+          size: 46,
+        ),
+        title: Text(
+          'Payment Failed',
+          style: TextStyle(
+            color: colours.deepBurgundy,
+            fontWeight: FontWeight.bold,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        content: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: colours.muted, height: 1.45),
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colours.burgundy,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 28,
+                vertical: 12,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _checkoutSummaryRow(
@@ -1065,12 +1372,9 @@ class _OrdersPageState extends State<OrdersPage> {
   @override
   void dispose() {
     _shippingAddressController.dispose();
+    _couponTextController.dispose();
     super.dispose();
   }
-
-  // ============================================
-  // HELPERS
-  // ============================================
 
   String _currency(double amount) {
     return '₹${amount.toStringAsFixed(2)}';
