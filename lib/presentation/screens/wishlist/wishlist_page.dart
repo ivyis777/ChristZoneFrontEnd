@@ -38,23 +38,54 @@ class _WishlistPageState extends State<WishlistPage> {
     }
   }
 
-  void _message(String message) {
+  void _message(String message, {bool success = false}) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: colours.deepBurgundy,
-      ),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
+        ),
+      );
   }
 
 Future<void> _removeProduct(ShopProduct product) async {
   try {
     await manager.remove(product);
 
-    _message('${product.name} removed from wishlist.');
+    _message('${product.name} removed from wishlist.', success: true);
   } catch (e) {
     debugPrint('Wishlist Remove Error: $e');
 
@@ -88,7 +119,7 @@ Future<void> _moveToBag(ShopProduct product) async {
     // Remove from wishlist only after cart addition succeeds.
     try {
       await manager.remove(product);
-      _message('${product.name} moved to your bag.');
+      _message('${product.name} moved to your bag.', success: true);
     } catch (e) {
       debugPrint('Wishlist Removal Error: $e');
       _message(
@@ -493,7 +524,7 @@ Future<void> _moveToBag(ShopProduct product) async {
 
     try {
       await manager.clear();
-      _message('Wishlist cleared successfully.');
+      _message('Wishlist cleared successfully.', success: true);
     } catch (e) {
       debugPrint('Clear Wishlist Error: $e');
       _message(

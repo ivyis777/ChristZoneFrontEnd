@@ -3,10 +3,11 @@
 import 'package:flutter/material.dart';
 import '../aboutUs/about_us.dart';
 import '../admin/admin_customization_enquiries_page.dart';
-import '../cart/cart_manager.dart';
+import '../../../data/controllers/cart_controller.dart';
 import '../../../core/storage/colours.dart';
 import '../bulkOrders/bulk_order_page.dart' show ChristZoneBulkOrdersPage;
 import '../contactUs/contact_us_page.dart';
+import '../cart/cart_screen.dart';
 import '../login/login_page.dart';
 import '../../../data/controllers/login_controller.dart';
 import '../orders/my_orders_page.dart';
@@ -63,6 +64,16 @@ class _ChristZoneAppBarState extends State<ChristZoneAppBar> {
 
   bool _menuOpen = false;
   bool _mobileSearchOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        CartController.instance.fetchCart();
+      }
+    });
+  }
 
   void _showNotConnected(String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -125,6 +136,18 @@ class _ChristZoneAppBarState extends State<ChristZoneAppBar> {
   }
 
   
+
+  void _openCartPage() {
+    if (widget.activePage.toLowerCase() == 'cart') {
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const CartScreen(),
+      ),
+    );
+  }
 
   void _openWishlistPage() {
     if (widget.activePage.toLowerCase() == 'wishlist') {
@@ -557,13 +580,13 @@ padding: EdgeInsets.symmetric(
 
   Widget _buildCartButton() {
     return AnimatedBuilder(
-      animation: CartManager.instance,
+      animation: CartController.instance,
       builder: (context, child) {
-        final count = CartManager.instance.itemCount;
+        final count = CartController.instance.totalQuantity;
 
         return IconButton(
           tooltip: 'Shopping bag${count > 0 ? ' ($count)' : ''}',
-          onPressed: widget.onCartTap,
+          onPressed: widget.onCartTap ?? _openCartPage,
           icon: Stack(
             clipBehavior: Clip.none,
             children: [

@@ -46,6 +46,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
   late final RazorpayVerifyController verifyController;
   final BulkOrderController bulkOrderController = BulkOrderController.instance;
   final Set<String> _processingPayments = <String>{};
+  _RecentOrderType? _selectedOrderType;
 
   @override
   void initState() {
@@ -335,17 +336,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'MY ORDERS',
-          style: TextStyle(
-            color: colours.burgundy,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 3,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Your Orders',
+          'My Orders',
           style: TextStyle(
             color: colours.deepBurgundy,
             fontSize: isMobile ? 29 : 38,
@@ -544,7 +535,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'BULK ENQUIRY #${enquiry.enquiryId}',
+                      'Enquiry ID: ${enquiry.enquiryId}',
                       style: TextStyle(
                         color: colours.deepBurgundy,
                         fontSize: 15,
@@ -803,19 +794,20 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
 
           if (hasQuotation && !isPaid) ...[
             const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: isPaying
-                    ? null
-                    : () => _processEnquiryPayment(
+            Center(
+              child: SizedBox(
+                width: 180,
+                child: ElevatedButton(
+                  onPressed: isPaying
+                      ? null
+                      : () => _processEnquiryPayment(
                           enquiryId: enquiry.enquiryId,
                           paymentType: 'bulk',
                         ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: colours.burgundy,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -837,7 +829,7 @@ class _MyOrdersPageState extends State<MyOrdersPage> {
                         ),
                       ),
               ),
-            ),
+            ),),
           ],
         ],
       ),
@@ -1008,7 +1000,7 @@ case 'payment_pending':
           ),
           if (enquiry.orderId != null) ...[
             const SizedBox(height: 10),
-            _bulkDetailLine('ORDER ID', enquiry.orderId.toString()),
+            _bulkDetailLine('ENQUIRY ID', enquiry.orderId.toString()),
           ],
           if (paymentAmount != null) ...[
             const SizedBox(height: 4),
@@ -1159,10 +1151,11 @@ case 'payment_pending':
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Enquiry #${enquiry.enquiryId}',
+                      'Enquiry ID: ${enquiry.enquiryId}',
                       style: TextStyle(
-                        color: colours.muted,
-                        fontSize: 12,
+                        color: colours.deepBurgundy,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -1344,8 +1337,9 @@ if (enquiry.adminNotes != null &&
           ),
           if (hasQuotation && !isPaid) ...[
             const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
+            Center(
+              child:SizedBox(
+              width: 180,
               child: ElevatedButton(
                 onPressed: isPaying
                     ? null
@@ -1356,7 +1350,7 @@ if (enquiry.adminNotes != null &&
                 style: ElevatedButton.styleFrom(
                   backgroundColor: colours.burgundy,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1378,7 +1372,7 @@ if (enquiry.adminNotes != null &&
                         ),
                       ),
               ),
-            ),
+            ),),
           ],
 
         ],
@@ -1421,7 +1415,7 @@ if (enquiry.adminNotes != null &&
           ),
           if (enquiry.orderId != null) ...[
             const SizedBox(height: 10),
-            _bulkDetailLine('ORDER ID', enquiry.orderId.toString()),
+            _bulkDetailLine('ENQUIRY ID', enquiry.orderId.toString()),
           ],
           if (paymentAmount != null) ...[
             const SizedBox(height: 4),
@@ -1453,10 +1447,12 @@ if (enquiry.adminNotes != null &&
     return '$hour:$minute $period';
   }
   Widget _buildRecentOrders(bool isMobile) {
-    final recentItems = <_RecentOrderEntry>[
-      ...controller.orders.map(
-        (order) => _RecentOrderEntry.regular(order),
-      ),
+    // Regular orders are shown only when payment was successful.
+    // Bulk and customization enquiries retain their existing behavior.
+    final allRecentItems = <_RecentOrderEntry>[
+      ...controller.orders
+          .where((order) => order.paymentStatus.trim().toLowerCase() == 'success')
+          .map((order) => _RecentOrderEntry.regular(order)),
       ...bulkOrderController.myEnquiries.map(
         (enquiry) => _RecentOrderEntry.bulk(enquiry),
       ),
@@ -1465,7 +1461,7 @@ if (enquiry.adminNotes != null &&
       ),
     ];
 
-    recentItems.sort((a, b) {
+    allRecentItems.sort((a, b) {
       final aDate = a.createdAt;
       final bDate = b.createdAt;
       if (aDate == null && bDate == null) return 0;
@@ -1482,9 +1478,9 @@ if (enquiry.adminNotes != null &&
         bulkOrderController.myEnquiriesError != null ||
         customizationController.fetchErrorMessage != null;
 
-    if (recentItems.isEmpty && isLoading) return _buildLoading();
+    if (allRecentItems.isEmpty && isLoading) return _buildLoading();
 
-    if (recentItems.isEmpty && hasError) {
+    if (allRecentItems.isEmpty && hasError) {
       return _buildMessageCard(
         icon: Icons.wifi_off_outlined,
         title: 'Unable to load your orders',
@@ -1504,7 +1500,13 @@ if (enquiry.adminNotes != null &&
       );
     }
 
-    if (recentItems.isEmpty) return _buildEmptyOrders();
+    if (allRecentItems.isEmpty) return _buildEmptyOrders();
+
+    final recentItems = _selectedOrderType == null
+        ? allRecentItems
+        : allRecentItems
+            .where((entry) => entry.type == _selectedOrderType)
+            .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1514,28 +1516,64 @@ if (enquiry.adminNotes != null &&
           title: 'Recent Orders',
           subtitle: 'All your purchases and enquiries, newest first.',
           count: recentItems.length,
-          countLabel: recentItems.length == 1 ? 'order' : 'orders',
+          countLabel: recentItems.length == 1 ? 'item' : 'items',
         ),
-        ...recentItems.map((entry) {
-          Widget card;
-          switch (entry.type) {
-            case _RecentOrderType.regular:
-              card = _buildOrderCard(entry.regularOrder!, isMobile);
-              break;
-            case _RecentOrderType.bulk:
-              card = _buildBulkEnquiryCard(entry.bulkEnquiry!);
-              break;
-            case _RecentOrderType.customization:
-              card = _buildCustomizationEnquiryCard(
-                entry.customizationEnquiry!,
-              );
-              break;
-          }
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: card,
-          );
-        }),
+        const SizedBox(height: 2),
+        Wrap(
+          spacing: 9,
+          runSpacing: 9,
+          children: [
+            _buildOrderTypeFilter(label: 'All', type: null),
+            _buildOrderTypeFilter(
+              label: 'Regular',
+              type: _RecentOrderType.regular,
+            ),
+            _buildOrderTypeFilter(
+              label: 'Bulk',
+              type: _RecentOrderType.bulk,
+            ),
+            _buildOrderTypeFilter(
+              label: 'Customised',
+              type: _RecentOrderType.customization,
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        if (recentItems.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 30),
+            child: Center(
+              child: Text(
+                'No ${_selectedOrderType == _RecentOrderType.regular ? 'regular' : _selectedOrderType == _RecentOrderType.bulk ? 'bulk' : 'customised'} orders or enquiries found.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colours.muted,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          )
+        else
+          ...recentItems.map((entry) {
+            Widget card;
+            switch (entry.type) {
+              case _RecentOrderType.regular:
+                card = _buildOrderCard(entry.regularOrder!, isMobile);
+                break;
+              case _RecentOrderType.bulk:
+                card = _buildBulkEnquiryCard(entry.bulkEnquiry!);
+                break;
+              case _RecentOrderType.customization:
+                card = _buildCustomizationEnquiryCard(
+                  entry.customizationEnquiry!,
+                );
+                break;
+            }
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: card,
+            );
+          }),
         if (controller.isRefreshing.value ||
             bulkOrderController.isLoadingMyEnquiries ||
             customizationController.isFetching)
@@ -1546,6 +1584,37 @@ if (enquiry.adminNotes != null &&
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildOrderTypeFilter({
+    required String label,
+    required _RecentOrderType? type,
+  }) {
+    final isSelected = _selectedOrderType == type;
+
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (_) {
+        setState(() {
+          _selectedOrderType = type;
+        });
+      },
+      selectedColor: colours.burgundy,
+      backgroundColor: Colors.white,
+      labelStyle: TextStyle(
+        color: isSelected ? Colors.white : colours.deepBurgundy,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+      side: BorderSide(
+        color: isSelected ? colours.burgundy : colours.gold.withOpacity(0.45),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      showCheckmark: false,
     );
   }
 
@@ -1587,7 +1656,7 @@ if (enquiry.adminNotes != null &&
                         CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'ORDER #${order.orderId}',
+                        'Order ID: ${order.orderId}',
                         style: TextStyle(
                           color: colours.deepBurgundy,
                           fontSize: 15,

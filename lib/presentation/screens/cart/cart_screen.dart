@@ -32,14 +32,49 @@ class _CartScreenState extends State<CartScreen> {
     });
   }
 
-  void _message(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: colours.deepBurgundy,
-      ),
-    );
+  void _message(
+    BuildContext context,
+    String message, {
+    bool success = false,
+  }) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
+        ),
+      );
   }
 
   Future<void> _handleCheckout() async {
@@ -110,7 +145,7 @@ class _CartScreenState extends State<CartScreen> {
         !LoginController.instance.isLoggedIn) {
       return;
     }
-    _message(context, 'Login successful. You can now proceed to checkout.');
+    _message(context, 'Login successful. You can now proceed to checkout.', success: true);
   }
 
   void _openCheckout() {
@@ -173,7 +208,7 @@ class _CartScreenState extends State<CartScreen> {
                   );
                 },
                 onCartTap: () {
-                  _message(context, 'You are already viewing your shopping bag.');
+                  _message(context, 'You are already viewing your shopping bag.', success: true);
                 },
                 onSearchSubmitted: (query) {
                   final value = query.trim();
@@ -252,6 +287,7 @@ class _CartScreenState extends State<CartScreen> {
                         onLinkTap: (label) => _message(
                           context,
                           '$label page will be connected later.',
+                          success: true,
                         ),
                       ),
                     ),
@@ -327,7 +363,7 @@ class _CartScreenState extends State<CartScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            '$count ${count == 1 ? 'item' : 'items'} in your bag',
+            '$count ${count == 1 ? 'item' : 'products'} in your bag',
             style: const TextStyle(color: colours.muted, fontSize: 12),
           ),
         ],
@@ -349,18 +385,35 @@ class _CartScreenState extends State<CartScreen> {
               }
             },
             onDecrease: () async {
-              if (item.quantity <= 1) {
-                _message(context, 'Minimum quantity is 1. Remove the item instead.');
-                return;
-              }
-              final ok = await cart.updateQuantity(
-                cartId: item.cartId,
-                quantity: item.quantity - 1,
-              );
-              if (!ok && mounted) {
-                _message(context, cart.errorMessage ?? 'Unable to update quantity.');
-              }
-            },
+  if (item.quantity <= 1) {
+    final ok = await cart.removeCartItem(
+      cartId: item.cartId,
+    );
+
+    if (mounted) {
+      _message(
+        context,
+        ok
+            ? '${item.productName} removed from your bag.'
+            : (cart.errorMessage ?? 'Unable to remove this item.'),
+        success: ok,
+      );
+    }
+    return;
+  }
+
+  final ok = await cart.updateQuantity(
+    cartId: item.cartId,
+    quantity: item.quantity - 1,
+  );
+
+  if (!ok && mounted) {
+    _message(
+      context,
+      cart.errorMessage ?? 'Unable to update quantity.',
+    );
+  }
+},
             onRemove: () async {
               final ok = await cart.removeCartItem(cartId: item.cartId);
               if (mounted) {
@@ -368,6 +421,7 @@ class _CartScreenState extends State<CartScreen> {
                   context,
                   ok ? '${item.productName} removed from your bag.'
                      : (cart.errorMessage ?? 'Unable to remove this item.'),
+                  success: ok,
                 );
               }
             },

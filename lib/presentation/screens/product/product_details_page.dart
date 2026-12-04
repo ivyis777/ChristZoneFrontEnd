@@ -12,7 +12,7 @@ import '../wishlist/wishlist_manager.dart';
 import '../widgets/appbar.dart';
 import '../shop/shop_page.dart';
 import '../customized/customized_requirement_page.dart';
-import '../bulkOrders/bulk_order_page.dart' show ChristZoneBulkOrdersPage;
+import '../bulkOrders/bulk_order_page.dart';
 
 class ShopProduct {
   const ShopProduct({
@@ -152,17 +152,48 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
   String _money(double amount) => '₹${amount.toStringAsFixed(0)}';
 
-  void _message(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
+void _message(String message, {bool success = false}) {
+  if (!mounted) return;
+
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 13,
+              ),
+              decoration: BoxDecoration(
+                color: success
+                    ? const Color(0xFF2E7D32)
+                    : const Color(0xFF9D3030),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: deepBurgundy,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+        padding: EdgeInsets.zero,
       ),
     );
-  }
-
+}
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 820;
@@ -1072,6 +1103,7 @@ Future<void> _addToCart(ProductVariantModel selected) async {
 
   _message(
     '${widget.product.name} (${selected.variantName}) added to your bag.',
+    success: true,
   );
 
   // Stay on the Product Details page.
@@ -1097,6 +1129,7 @@ Future<void> _toggleWishlist() async {
       isWishlisted
           ? '${widget.product.name} added to wishlist.'
           : '${widget.product.name} removed from wishlist.',
+      success: true,
     );
   } catch (e) {
     if (!mounted) return;

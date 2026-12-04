@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/appbar.dart';
+
 import '../../../core/storage/colours.dart';
 import '../../../data/controllers/bulk_order_controller.dart';
 import '../../../data/models/bulk_order_model.dart';
@@ -7,7 +9,9 @@ import '../../../data/models/bulk_order_model.dart';
 /// Admin dashboard for reviewing bulk-order enquiries and preparing
 /// quotations. Bulk enquiries remain independent from customisation requests.
 class AdminBulkOrdersPage extends StatefulWidget {
-  const AdminBulkOrdersPage({super.key});
+  const AdminBulkOrdersPage({super.key, this.onCustomizationTap});
+
+  final VoidCallback? onCustomizationTap;
 
   @override
   State<AdminBulkOrdersPage> createState() => _AdminBulkOrdersPageState();
@@ -44,6 +48,11 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
   }
 
   bool _isQuoted(AdminBulkOrderEnquiryModel item) => item.quotedPrice != null && item.quotedPrice! > 0;
+
+  double _displayPaymentAmount(AdminBulkOrderEnquiryModel item) {
+    final isPaid = item.paymentStatus.trim().toLowerCase() == 'success';
+    return isPaid ? (item.paymentAmount ?? 0.0) : 0.0;
+  }
 
   int get _pendingCount => _controller.adminEnquiries.where((item) => !_isQuoted(item)).length;
 
@@ -83,8 +92,12 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
 
     return Scaffold(
       backgroundColor: colours.cream,
-      body: SafeArea(
-        child: RefreshIndicator(
+      body: Column(
+        children: [
+          const ChristZoneAppBar(),
+          Expanded(
+            child: SafeArea(
+              child: RefreshIndicator(
           color: colours.burgundy,
           onRefresh: _refresh,
           child: SingleChildScrollView(
@@ -103,6 +116,8 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildTopBar(compact),
+                      const SizedBox(height: 22),
+                      _buildOrderNavigation(compact),
                       const SizedBox(height: 26),
                       _buildHero(compact),
                       const SizedBox(height: 22),
@@ -115,43 +130,165 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
               ),
             ),
           ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderNavigation(bool compact) {
+    final cards = [
+      _buildOrderNavCard(
+        title: 'Customised Orders',
+        subtitle: 'Manage custom requests',
+        icon: Icons.tune_rounded,
+        active: false,
+        onTap: () => widget.onCustomizationTap?.call(),
+      ),
+      _buildOrderNavCard(
+        title: 'Bulk Orders',
+        subtitle: 'Review bulk enquiries',
+        icon: Icons.inventory_2_rounded,
+        active: true,
+        onTap: () {},
+      ),
+    ];
+
+    if (compact) {
+      return Column(
+        children: [
+          for (var i = 0; i < cards.length; i++) ...[
+            cards[i],
+            if (i != cards.length - 1) const SizedBox(height: 10),
+          ],
+        ],
+      );
+    }
+
+    return Row(
+      children: [
+        for (var i = 0; i < cards.length; i++) ...[
+          Expanded(child: cards[i]),
+          if (i != cards.length - 1) const SizedBox(width: 14),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildOrderNavCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool active,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
+          decoration: BoxDecoration(
+            color: active ? colours.deepBurgundy : Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: active ? colours.gold : _border,
+              width: active ? 1.5 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(active ? .09 : .035),
+                blurRadius: active ? 18 : 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 45,
+                height: 45,
+                decoration: BoxDecoration(
+                  color: active
+                      ? colours.gold.withOpacity(.16)
+                      : const Color(0xFFF7F0E8),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  color: active ? _goldLight : colours.burgundy,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: active ? Colors.white : colours.deepBurgundy,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: active ? Colors.white70 : colours.muted,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                active ? Icons.check_circle_rounded : Icons.arrow_forward_ios_rounded,
+                color: active ? _goldLight : colours.gold,
+                size: active ? 18 : 14,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
+
+
   Widget _buildTopBar(bool compact) {
     return Row(
       children: [
-        // Return to the previous admin screen.
         Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: _surface,
-            borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: _border),
-          ),
-          child: IconButton(
-            tooltip: 'Go back',
-            padding: EdgeInsets.zero,
-            onPressed: () => Navigator.maybePop(context),
-            icon: const Icon(Icons.arrow_back_rounded, size: 20),
-            color: colours.burgundy,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Container(
-          width: 44,
-          height: 44,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             color: colours.deepBurgundy,
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: colours.gold.withOpacity(.7)),
+            boxShadow: [
+              BoxShadow(
+                color: colours.deepBurgundy.withOpacity(.12),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
-          child: const Icon(Icons.auto_awesome, color: _goldLight, size: 22),
+          child: const Icon(Icons.auto_awesome, color: _goldLight, size: 23),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 13),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,12 +297,12 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                 'CHRIST ZONE',
                 style: TextStyle(
                   color: colours.burgundy,
-                  fontSize: compact ? 15 : 17,
+                  fontSize: compact ? 15 : 18,
                   letterSpacing: 2,
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               const Text(
                 'ADMINISTRATION',
                 style: TextStyle(
@@ -702,17 +839,15 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
               ),
             ],
           ),
-          if (item.paymentAmount != null) ...[
-            const SizedBox(height: 5),
-            Text(
-              'Payment amount: ${_currency(item.paymentAmount!)}',
+          const SizedBox(height: 5),
+          Text(
+              'Payment amount: ${_currency(_displayPaymentAmount(item))}',
               style: const TextStyle(
                 color: colours.deepBurgundy,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),
             ),
-          ],
           if (paid && item.paidAt != null) ...[
             const SizedBox(height: 5),
             Text(
@@ -928,12 +1063,11 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                 'Payment status',
                                 item.paymentStatus.toUpperCase(),
                               ),
-                              if (item.paymentAmount != null)
-                                _detailRow(
-                                  Icons.currency_rupee,
-                                  'Payment amount',
-                                  _currency(item.paymentAmount!),
-                                ),
+                              _detailRow(
+                                Icons.currency_rupee,
+                                'Payment amount',
+                                _currency(_displayPaymentAmount(item)),
+                              ),
                               if (item.razorpayOrderId != null &&
                                   item.razorpayOrderId!.trim().isNotEmpty)
                                 _detailRow(
@@ -1103,9 +1237,10 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                 ),
                               ],
                               const SizedBox(height: 16),
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
+                              Center(
+  child: SizedBox(
+    width: 280,
+    child: ElevatedButton.icon(
                                   onPressed: isSaving
                                       ? null
                                       : () async {
@@ -1133,7 +1268,7 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                                   0.000001) {
                                             _showDialogError(
                                               dialogContext,
-                                              'Enter a valid quotation with up to 2 decimal places.',
+                                              'Enter a valid quotation.',
                                             );
                                             return;
                                           }
@@ -1176,16 +1311,74 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                             return;
                                           }
 
-                                          await _controller
-                                              .fetchAdminBulkEnquiries(
-                                            forceRefresh: true,
-                                          );
-                                          if (!dialogContext.mounted) return;
-                                          Navigator.pop(dialogContext);
-                                          _showSnack(
-                                            'Admin notes and quotation saved successfully.',
-                                            success: true,
-                                          );
+                                         await _controller.fetchAdminBulkEnquiries(
+  forceRefresh: true,
+);
+
+if (!dialogContext.mounted) return;
+
+await showDialog<void>(
+  context: context,
+  barrierDismissible: false,
+  builder: (successContext) {
+    return AlertDialog(
+      backgroundColor: const Color(0xFFFFFEFC),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(
+          color: colours.gold,
+          width: 1.2,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.check_circle_rounded,
+            color: Color(0xFF34734D),
+            size: 55,
+          ),
+          const SizedBox(height: 15),
+          const Text(
+            'Quotation Saved Successfully!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: colours.burgundy,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Admin notes and quotation amount have been saved successfully.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: colours.muted,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        ElevatedButton(
+          onPressed: () {
+            Navigator.pop(successContext);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: colours.burgundy,
+            foregroundColor: Colors.white,
+          ),
+          child: const Text('OK'),
+        ),
+      ],
+    );
+  },
+);
+
+if (!dialogContext.mounted) return;
+
+Navigator.pop(dialogContext);
                                         },
                                   icon: isSaving
                                       ? const SizedBox(
@@ -1220,7 +1413,7 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                     ),
                                   ),
                                 ),
-                              ),
+                              ),)
                             ],
                           ),
                         ),
@@ -1239,11 +1432,11 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
     }
   }
 
+
   void _showDialogError(BuildContext dialogContext, String message) {
-    ScaffoldMessenger.of(dialogContext).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    _showSnack(message, success: false);
   }
+
 
   Widget _buildProductRow(AdminBulkOrderProductModel product) {
     return Container(
@@ -1509,12 +1702,9 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                 price > 9999999999.99 ||
                                 ((price * 100) - (price * 100).round()).abs() >
                                     0.000001) {
-                              ScaffoldMessenger.of(dialogContext).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Enter a valid amount with up to 2 decimal places.',
-                                  ),
-                                ),
+                              _showSnack(
+                                'Enter a valid amount with up to 2 decimal places.',
+                                success: false,
                               );
                               return;
                             }
@@ -1535,13 +1725,10 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                               );
                             } else {
                               setDialogState(() => isSaving = false);
-                              ScaffoldMessenger.of(dialogContext).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    _controller.adminUpdateError ??
-                                        'Unable to update quotation amount.',
-                                  ),
-                                ),
+                              _showSnack(
+                                _controller.adminUpdateError ??
+                                    'Unable to update quotation amount.',
+                                success: false,
                               );
                             }
                           },
@@ -1622,10 +1809,9 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                         : () async {
                             final notes = notesController.text.trim();
                             if (notes.isEmpty) {
-                              ScaffoldMessenger.of(dialogContext).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Please enter admin notes.'),
-                                ),
+                              _showSnack(
+                                'Please enter admin notes.',
+                                success: false,
                               );
                               return;
                             }
@@ -1646,13 +1832,10 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                               );
                             } else {
                               setDialogState(() => isSaving = false);
-                              ScaffoldMessenger.of(dialogContext).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    _controller.adminUpdateError ??
-                                        'Unable to update admin notes.',
-                                  ),
-                                ),
+                              _showSnack(
+                                _controller.adminUpdateError ??
+                                    'Unable to update admin notes.',
+                                success: false,
                               );
                             }
                           },
@@ -1684,12 +1867,45 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
 
   void _showSnack(String message, {required bool success}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: success ? Colors.green.shade700 : colours.burgundy,
-      ),
-    );
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
+        ),
+      );
   }
 
   Widget _sectionTitle(IconData icon, String title) {

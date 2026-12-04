@@ -320,8 +320,8 @@ class _OrdersPageState extends State<OrdersPage> {
                     Expanded(
                       child: TextFormField(
                         controller: _shippingAddressController,
-                        minLines: 6,
-                        maxLines: 8,
+                        minLines: 3,
+                        maxLines: 4,
                         readOnly: true,
                         onTap: _showAddressDialog,
                         decoration: InputDecoration(
@@ -569,8 +569,9 @@ class _OrdersPageState extends State<OrdersPage> {
                 }),
 
                 const SizedBox(height: 22),
-                SizedBox(
-                  width: double.infinity,
+                Center(
+  child: SizedBox(
+    width: 200, // Adjust width as needed
                   child: ElevatedButton(
                     onPressed: isCartEmpty || _isPlacingOrder
                         ? null
@@ -600,7 +601,7 @@ class _OrdersPageState extends State<OrdersPage> {
                             ),
                           ),
                   ),
-                ),
+                ),),
               ],
             ),
           ),
@@ -769,24 +770,65 @@ class _OrdersPageState extends State<OrdersPage> {
   }
 
   // ============================================
+  void _showMessage(String message, {bool success = false}) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
+        ),
+      );
+  }
+
   Future<void> _showAddressDialog() async {
     final userId = LoginController.instance.currentUserId;
 
     if (userId == null) {
-      Get.snackbar(
-        'Login Required',
-        'Unable to identify your account. Please log in again.',
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      _showMessage('Unable to identify your account. Please log in again.');
       return;
     }
 
     final nameController = TextEditingController();
     final mobileController = TextEditingController();
+    final emailController = TextEditingController();
     final buildingController = TextEditingController();
     final landmarkController = TextEditingController();
+    final villageController = TextEditingController();
     final cityController = TextEditingController();
+    final pincodeController = TextEditingController();
     final stateController = TextEditingController();
     final countryController = TextEditingController(text: 'India');
     final formKey = GlobalKey<FormState>();
@@ -811,9 +853,12 @@ class _OrdersPageState extends State<OrdersPage> {
       editingAddress = address;
       nameController.text = address.name;
       mobileController.text = address.mobile;
+      emailController.text = address.email;
       buildingController.text = address.building;
       landmarkController.text = address.landmark;
+      villageController.text = address.village;
       cityController.text = address.city;
+      pincodeController.text = address.pincode;
       stateController.text = address.state;
       countryController.text = address.country;
 
@@ -847,11 +892,13 @@ class _OrdersPageState extends State<OrdersPage> {
             int maxLines = 1,
             String? Function(String?)? validator,
             List<TextInputFormatter>? formatters,
+            TextCapitalization textCapitalization = TextCapitalization.none,
           }) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: TextFormField(
               controller: controller,
               keyboardType: keyboard,
+              textCapitalization: textCapitalization,
               maxLines: maxLines,
               inputFormatters: formatters,
               decoration: decoration(label, hint),
@@ -876,19 +923,106 @@ class _OrdersPageState extends State<OrdersPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            field(nameController, 'Full Name', 'Enter recipient name'),
                             field(
-                              mobileController, 'Mobile Number', '10-digit mobile number',
-                              keyboard: TextInputType.phone,
-                              formatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                              validator: (value) => value == null || !RegExp(r'^[6-9]\d{9}$').hasMatch(value.trim())
-                                  ? 'Enter a valid 10-digit mobile number' : null,
+                              nameController,
+                              'Full Name',
+                              'Enter recipient name',
+                              textCapitalization: TextCapitalization.words,
+                              formatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
+                              ],
+                              validator: (value) {
+                                final name = value?.trim() ?? '';
+                                if (name.isEmpty) return 'Please enter your name';
+                                if (name.length < 2 ||
+                                    !RegExp(r'^[a-zA-Z ]+$').hasMatch(name)) {
+                                  return 'Enter a valid name using letters only';
+                                }
+                                return null;
+                              },
                             ),
-                            field(buildingController, 'Building / House Name', 'Flat, house number, street'),
-                            field(landmarkController, 'Landmark', 'Nearby landmark', validator: (value) => null),
-                            field(cityController, 'City', 'Enter city'),
-                            field(stateController, 'State', 'Enter state'),
-                            field(countryController, 'Country', 'Enter country'),
+                            field(
+                              mobileController,
+                              'Mobile Number',
+                              '10-digit mobile number',
+                              keyboard: TextInputType.phone,
+                              formatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                              ],
+                              validator: (value) =>
+                                  value == null ||
+                                  !RegExp(r'^[6-9]\d{9}$').hasMatch(value.trim())
+                                      ? 'Enter a valid 10-digit mobile number'
+                                      : null,
+                            ),
+                            field(
+                              emailController,
+                              'Email Address',
+                              'Enter your email address',
+                              keyboard: TextInputType.emailAddress,
+                              validator: (value) {
+                                final email = value?.trim() ?? '';
+                                if (email.isEmpty) return 'Please enter your email address';
+                                if (!RegExp(
+                                  r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$",
+                                ).hasMatch(email)) {
+                                  return 'Enter a valid email address';
+                                }
+                                return null;
+                              },
+                            ),
+                            field(
+                              buildingController,
+                              'Building / House Name',
+                              'Flat, house number, street',
+                              textCapitalization: TextCapitalization.words,
+                            ),
+                            field(
+                              landmarkController,
+                              'Landmark',
+                              'Nearby landmark',
+                              validator: (value) => null,
+                              textCapitalization: TextCapitalization.words,
+                            ),
+                            field(
+                              villageController,
+                              'Village',
+                              'Enter village / centre',
+                              textCapitalization: TextCapitalization.words,
+                            ),
+                            field(
+                              cityController,
+                              'City',
+                              'Enter city',
+                              textCapitalization: TextCapitalization.words,
+                            ),
+                            field(
+                              pincodeController,
+                              'PIN Code',
+                              '6-digit PIN code',
+                              keyboard: TextInputType.number,
+                              formatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(6),
+                              ],
+                              validator: (value) =>
+                                  value == null || !RegExp(r'^\d{6}$').hasMatch(value.trim())
+                                      ? 'Enter a valid 6-digit PIN code'
+                                      : null,
+                            ),
+                            field(
+                              stateController,
+                              'State',
+                              'Enter state',
+                              textCapitalization: TextCapitalization.words,
+                            ),
+                            field(
+                              countryController,
+                              'Country',
+                              'Enter country',
+                              textCapitalization: TextCapitalization.words,
+                            ),
                           ],
                         ),
                       )
@@ -966,9 +1100,12 @@ class _OrdersPageState extends State<OrdersPage> {
                           id: editingAddress?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
                           name: nameController.text.trim(),
                           mobile: mobileController.text.trim(),
+                          email: emailController.text.trim(),
                           building: buildingController.text.trim(),
                           landmark: landmarkController.text.trim(),
+                          village: villageController.text.trim(),
                           city: cityController.text.trim(),
+                          pincode: pincodeController.text.trim(),
                           state: stateController.text.trim(),
                           country: countryController.text.trim(),
                         );
@@ -1001,12 +1138,7 @@ class _OrdersPageState extends State<OrdersPage> {
                           debugPrint('[ADDRESS SAVE] ERROR: $error');
                           debugPrintStack(stackTrace: stackTrace);
                           if (dialogContext.mounted) {
-                            Get.snackbar(
-                              'Address Error',
-                              'Unable to save this address. Please try again.',
-                              backgroundColor: Colors.red,
-                              colorText: Colors.white,
-                            );
+                            _showMessage('Unable to save this address. Please try again.');
                           }
                         }
                         debugPrint('============================================');
@@ -1020,9 +1152,12 @@ class _OrdersPageState extends State<OrdersPage> {
                         editingAddress = null;
                         nameController.clear();
                         mobileController.clear();
+                        emailController.clear();
                         buildingController.clear();
                         landmarkController.clear();
+                        villageController.clear();
                         cityController.clear();
+                        pincodeController.clear();
                         stateController.clear();
                         countryController.text = 'India';
                         showForm = true;
@@ -1074,9 +1209,12 @@ class _OrdersPageState extends State<OrdersPage> {
 
     nameController.dispose();
     mobileController.dispose();
+    emailController.dispose();
     buildingController.dispose();
     landmarkController.dispose();
+    villageController.dispose();
     cityController.dispose();
+    pincodeController.dispose();
     stateController.dispose();
     countryController.dispose();
   }
@@ -1090,9 +1228,7 @@ class _OrdersPageState extends State<OrdersPage> {
     if (!_checkoutFormKey.currentState!.validate()) return;
 
     if (cartController.items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Your cart is empty.')),
-      );
+      _showMessage('Your cart is empty.');
       return;
     }
 
@@ -1224,12 +1360,7 @@ class _OrdersPageState extends State<OrdersPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: Colors.red,
-        ),
-      );
+      _showMessage(e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) {
         setState(() => _isPlacingOrder = false);

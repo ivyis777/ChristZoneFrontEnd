@@ -36,7 +36,7 @@ class _CustomizedRequirementPageState
   final _addressController = TextEditingController();
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
-  final _countryController = TextEditingController();
+  final _countryController = TextEditingController(text: 'India');
   final _pincodeController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _colourController = TextEditingController();
@@ -180,13 +180,62 @@ class _CustomizedRequirementPageState
       }
 
       _enquirySubmitted = true;
-      _showMessage(
-        'Your customization enquiry was submitted successfully.',
+
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Color(0xFF2E7654),
+                size: 54,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Customization enquiry submitted successfully!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colours.deepBurgundy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Thank you. We have received your customization requirements.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colours.muted,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colours.burgundy,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('VIEW MY ORDERS'),
+            ),
+          ],
+        ),
       );
 
-      await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted) return;
-
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => const MyOrdersPage(),
@@ -204,14 +253,45 @@ class _CustomizedRequirementPageState
       }
     }
   }
-  void _showMessage(String message) {
+  void _showMessage(String message, {bool success = false}) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF9D3030),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
         ),
       );
   }
@@ -355,6 +435,9 @@ class _CustomizedRequirementPageState
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
+                ],
                 decoration: _inputDecoration(
                   hint: 'Enter your full name',
                   prefixIcon: Icons.person_outline,
@@ -366,6 +449,9 @@ class _CustomizedRequirementPageState
                   if (value.trim().length < 2) {
                     return 'Name must contain at least 2 characters';
                   }
+                  if (!RegExp(r'^[a-zA-Z ]+$').hasMatch(value.trim())) {
+                    return 'Name can contain only letters';
+                  }
                   return null;
                 },
               ),
@@ -375,7 +461,11 @@ class _CustomizedRequirementPageState
               'Phone number',
               TextFormField(
                 controller: _phoneController,
-                keyboardType: TextInputType.phone,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
                 maxLength: 10,
                 decoration: _inputDecoration(
                   hint: 'Enter your 10-digit mobile number',
@@ -418,6 +508,10 @@ class _CustomizedRequirementPageState
               TextFormField(
                 controller: _pincodeController,
                 keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
                 maxLength: 6,
                 decoration: _inputDecoration(
                   hint: 'Enter your 6-digit pincode',

@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../aboutUs/about_us.dart';
+import '../contactUs/contact_us_page.dart';
 
 /// Reusable CHRIST ZONE footer.
 ///
@@ -28,7 +33,37 @@ class ChristZoneFooter extends StatelessWidget {
     }
   }
 
+  Future<void> _copyToClipboard(
+    String value,
+    String label,
+    BuildContext context,
+  ) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('$label copied to clipboard')),
+      );
+  }
+
   void _handleLink(String label, BuildContext context) {
+    if (label == 'About Us') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const ChristZoneAboutUsPage(),
+        ),
+      );
+      return;
+    }
+    if (label == 'Contact Us') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const ChristZoneContactUsPage(),
+        ),
+      );
+      return;
+    }
     if (label == 'Privacy Policy') {
       _openUrl('https://ivyis777.github.io/christzone-privacy-policy/', context);
       return;
@@ -91,7 +126,7 @@ class ChristZoneFooter extends StatelessWidget {
               heading('Customer Service'),
               link('Shipping'),
               link('FAQ'),
-              link('Order Tracking'),
+              // link('Order Tracking'), // Not required currently.
               link('Privacy Policy'),
               link('Help'),
             ],
@@ -104,31 +139,77 @@ class ChristZoneFooter extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               heading('Contact'),
-              const Text(
-                'Dr. K. Ramesh, EDEN House\n'
-                'No. 81, 7th Cross, SSA’s Emerald Meadows Layout,\n'
-                'Mahadevakodigehalli, Gopalpura,\n'
-                'Bangalore – 562149',
-                style: TextStyle(
-                  color: _footerText,
-                  fontSize: 10,
-                  height: 1.7,
+              InkWell(
+                onTap: () => _copyToClipboard(
+                  'Dr. K. Ramesh, EDEN House\n'
+                  'No. 81, 7th Cross, SSA’s Emerald Meadows Layout,\n'
+                  'Mahadevakodigehalli, Gopalpura,\n'
+                  'Bangalore – 562149',
+                  'Address',
+                  context,
+                ),
+                borderRadius: BorderRadius.circular(4),
+                child: const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Icon(Icons.location_on_outlined,
+                          color: _gold, size: 17),
+                    ),
+                    SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        'Dr. K. Ramesh, EDEN House\n'
+                        'No. 81, 7th Cross, SSA’s Emerald Meadows Layout,\n'
+                        'Mahadevakodigehalli, Gopalpura,\n'
+                        'Bangalore – 562149',
+                        style: TextStyle(
+                          color: _footerText,
+                          fontSize: 10,
+                          height: 1.7,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 6),
+                    Icon(Icons.copy_rounded, color: _footerText, size: 13),
+                  ],
                 ),
               ),
               const SizedBox(height: 13),
               InkWell(
                 onTap: () => _openUrl('mailto:order@christzone.in', context),
-                child: const Text(
-                  'order@christzone.in',
-                  style: TextStyle(color: _footerText, fontSize: 11),
+                borderRadius: BorderRadius.circular(4),
+                child: const Row(
+                  children: [
+                    Icon(Icons.email_outlined, color: _gold, size: 16),
+                    SizedBox(width: 9),
+                    Text(
+                      'order@christzone.in',
+                      style: TextStyle(color: _footerText, fontSize: 11),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 10),
               InkWell(
-                onTap: () => _openUrl('tel:+918296199947', context),
-                child: const Text(
+                onTap: () => _copyToClipboard(
                   '+91 82961 99947',
-                  style: TextStyle(color: _footerText, fontSize: 11),
+                  'Phone number',
+                  context,
+                ),
+                borderRadius: BorderRadius.circular(4),
+                child: const Row(
+                  children: [
+                    Icon(Icons.phone_outlined, color: _gold, size: 16),
+                    SizedBox(width: 9),
+                    Text(
+                      '+91 96630 67474',
+                      style: TextStyle(color: _footerText, fontSize: 11),
+                    ),
+                    SizedBox(width: 7),
+                    Icon(Icons.copy_rounded, color: _footerText, size: 12),
+                  ],
                 ),
               ),
             ],
@@ -136,8 +217,7 @@ class ChristZoneFooter extends StatelessWidget {
         );
 
     Widget socialButton({
-      required IconData icon,
-      required Color iconColor,
+      required Widget icon,
       required String tooltip,
       required String url,
     }) {
@@ -145,18 +225,10 @@ class ChristZoneFooter extends StatelessWidget {
         message: tooltip,
         child: InkWell(
           onTap: () => _openUrl(url, context),
-          borderRadius: BorderRadius.circular(30),
-          child: Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(.09),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: const Color(0xFFD7B477).withOpacity(.55),
-              ),
-            ),
-            child: Icon(icon, color: iconColor, size: 21),
+          borderRadius: BorderRadius.circular(4),
+          child: Padding(
+            padding: const EdgeInsets.all(5),
+            child: icon,
           ),
         ),
       );
@@ -228,17 +300,24 @@ class ChristZoneFooter extends StatelessWidget {
                         ),
                         const SizedBox(height: 22),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             socialButton(
-                              icon: Icons.camera_alt_outlined,
-                              iconColor: const Color(0xFFE5B7C9),
+                              icon: const FaIcon(
+                                FontAwesomeIcons.instagram,
+                                color: Color(0xFFE5B7C9),
+                                size: 20,
+                              ),
                               tooltip: 'Instagram',
                               url: 'https://www.instagram.com/kamas_supplies?stkn=eGo2N2o4ZW1yZHpz',
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 14),
                             socialButton(
-                              icon: Icons.chat_bubble_outline_rounded,
-                              iconColor: const Color(0xFF8FE0A5),
+                              icon: const FaIcon(
+                                FontAwesomeIcons.whatsapp,
+                                color: Color(0xFF8FE0A5),
+                                size: 20,
+                              ),
                               tooltip: 'WhatsApp',
                               url: 'https://wa.me/918296199947',
                             ),
@@ -262,11 +341,11 @@ class ChristZoneFooter extends StatelessWidget {
             runSpacing: 10,
             children: const [
               Text(
-                '© 2026 KAMAS SUPPLIES PRIVATE LIMITED . All rightskam reserved.',
+                '© 2026 CHRIST ZONE. All rights reserved.',
                 style: TextStyle(color: Colors.white60, fontSize: 11),
               ),
               Text(
-                'Faith • Style • Purpose',
+                '  Faith • Style • Purpose',
                 style: TextStyle(
                   color: _gold,
                   fontSize: 11,

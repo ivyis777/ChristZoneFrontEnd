@@ -7,6 +7,13 @@ import '../../../data/models/admin_customization_model.dart';
 import '../widgets/appbar.dart';
 import 'admin_bulk_orders_page.dart';
 
+String _displayPaymentAmount(AdminCustomizationEnquiryModel item) {
+  final isPaid = item.paymentStatus.trim().toLowerCase() == 'success';
+  final amount =
+      double.tryParse(item.paymentAmount?.toString() ?? '') ?? 0.0;
+  return '₹${(isPaid ? amount : 0.0).toStringAsFixed(2)}';
+}
+
 class AdminCustomizationEnquiriesPage extends StatefulWidget {
   const AdminCustomizationEnquiriesPage({super.key});
 
@@ -26,6 +33,7 @@ class _AdminCustomizationEnquiriesPageState
 
   final TextEditingController _searchController = TextEditingController();
   String _filter = 'All';
+  bool _showBulkOrders = false;
 
   @override
   void initState() {
@@ -73,6 +81,11 @@ class _AdminCustomizationEnquiriesPageState
 
   @override
   Widget build(BuildContext context) {
+    if (_showBulkOrders) {
+      return AdminBulkOrdersPage(
+        onCustomizationTap: () => setState(() => _showBulkOrders = false),
+      );
+    }
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < 760;
 
@@ -199,13 +212,7 @@ class _AdminCustomizationEnquiriesPageState
         subtitle: 'Review bulk enquiries',
         icon: Icons.inventory_2_rounded,
         active: false,
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const AdminBulkOrdersPage(),
-            ),
-          );
-        },
+        onTap: () => setState(() => _showBulkOrders = true),
       ),
     ];
 
@@ -820,17 +827,15 @@ class _AdminCustomizationEnquiriesPageState
               ),
             ],
           ),
-          if (item.paymentAmount != null) ...[
-            const SizedBox(height: 5),
-            Text(
-              'Payment amount: ₹${item.paymentAmount}',
-              style: const TextStyle(
-                color: colours.deepBurgundy,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-              ),
+          const SizedBox(height: 5),
+          Text(
+            'Payment amount: ${_displayPaymentAmount(item)}',
+            style: const TextStyle(
+              color: colours.deepBurgundy,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
             ),
-          ],
+          ),
           if (paid && item.paidAt != null) ...[
             const SizedBox(height: 5),
             Text(
@@ -1129,6 +1134,16 @@ class _EnquiryDetailsDialog extends StatefulWidget {
 }
 
 class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
+
+  String? _dialogErrorMessage;
+
+  void _showDialogError(String message) {
+    if (!mounted) return;
+    setState(() {
+      _dialogErrorMessage = message;
+    });
+  }
+
   late final TextEditingController _priceController;
   late final TextEditingController _adminNotesController;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
@@ -1151,7 +1166,15 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
   }
 
   Future<void> _saveQuotation() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_adminNotesController.text.trim().isEmpty) {
+      _showDialogError('Please enter admin notes.');
+      return;
+    }
+
+    if (!_formKey.currentState!.validate()) {
+      _showDialogError('Please enter a valid quotation amount.');
+      return;
+    }
 
     final success = await widget.controller.updateQuotationPrice(
       enquiryId: widget.item.enquiryId,
@@ -1160,31 +1183,71 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
     );
 
     if (!mounted) return;
-
     if (success) {
-      widget.onSaved();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.controller.successMessage ??
-                'Quotation saved successfully.',
-          ),
-          backgroundColor: const Color(0xFF34734D),
-        ),
-      );
-      Navigator.of(context).pop();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.controller.errorMessage ?? 'Could not save quotation.',
-          ),
-          backgroundColor: colours.burgundy,
-        ),
-      );
-    }
-  }
+  widget.onSaved();
 
+  Navigator.of(context).pop();
+
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) {
+      return AlertDialog(
+        backgroundColor: const Color(0xFFFCF8F3),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(
+            color: colours.gold,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Color(0xFF34734D),
+              size: 55,
+            ),
+            const SizedBox(height: 15),
+            const Text(
+              'Quotation Saved Successfully!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colours.burgundy,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Quotation amount and admin notes have been saved successfully.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colours.muted,
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colours.burgundy,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('OK'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+  }
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
@@ -1304,12 +1367,11 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
                         'Payment status',
                         item.paymentStatusLabel,
                       ),
-                      if (item.paymentAmount != null)
-                        _detailLine(
-                          Icons.currency_rupee,
-                          'Payment amount',
-                          '₹${item.paymentAmount}',
-                        ),
+                      _detailLine(
+                        Icons.currency_rupee,
+                        'Payment amount',
+                        _displayPaymentAmount(item),
+                      ),
                       if (item.razorpayOrderId != null)
                         _detailLine(
                           Icons.receipt_outlined,
@@ -1361,6 +1423,11 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
                       const SizedBox(height: 9),
                       TextFormField(
                         controller: _adminNotesController,
+                        onChanged: (_) {
+                          if (_dialogErrorMessage != null) {
+                            setState(() => _dialogErrorMessage = null);
+                          }
+                        },
                         maxLines: 4,
                         minLines: 3,
                         textCapitalization: TextCapitalization.sentences,
@@ -1399,6 +1466,11 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _priceController,
+                        onChanged: (_) {
+                          if (_dialogErrorMessage != null) {
+                            setState(() => _dialogErrorMessage = null);
+                          }
+                        },
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
@@ -1449,10 +1521,48 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
                           return null;
                         },
                       ),
+                      if (_dialogErrorMessage != null) ...[
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFEEEE),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color(0xFF9D3030).withOpacity(.25),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline,
+                                color: Color(0xFF9D3030),
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _dialogErrorMessage!,
+                                  style: const TextStyle(
+                                    color: Color(0xFF9D3030),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       const SizedBox(height: 18),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
+                       Center(
+  child: SizedBox(
+    width: 260,
+    child: ElevatedButton.icon(
                           onPressed: saving ? null : _saveQuotation,
                           icon: saving
                               ? const SizedBox(
@@ -1483,7 +1593,7 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
                             ),
                           ),
                         ),
-                      ),
+                      ),),
                     ],
                   ),
                 ),

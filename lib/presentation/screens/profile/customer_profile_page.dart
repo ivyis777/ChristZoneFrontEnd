@@ -109,21 +109,24 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
     final firstName = firstNameController.text.trim();
     final lastName = lastNameController.text.trim();
     final mobile = mobileController.text.trim();
+    if (firstName.isEmpty ||
+    !RegExp(r'^[a-zA-Z ]+$').hasMatch(firstName) ||
+    firstName.trim().length < 2) {
+  _showMessage('Enter a valid first name (letters only).');
+  return;
+}
 
-    if (firstName.isEmpty) {
-      _showMessage('Please enter your first name.');
-      return;
-    }
+if (lastName.isEmpty ||
+    !RegExp(r'^[a-zA-Z ]+$').hasMatch(lastName) ||
+    lastName.trim().length < 2) {
+  _showMessage('Enter a valid last name (letters only).');
+  return;
+}
 
-    if (lastName.isEmpty) {
-      _showMessage('Please enter your last name.');
-      return;
-    }
-
-    if (mobile.isEmpty || !RegExp(r'^[0-9]{10}$').hasMatch(mobile)) {
-      _showMessage('Enter a valid 10-digit mobile number.');
-      return;
-    }
+    if (!RegExp(r'^[6-9][0-9]{9}$').hasMatch(mobile)) {
+  _showMessage('Enter a valid 10-digit mobile number.');
+  return;
+}
 
     final success = await controller.updateProfile(
       firstName: firstName,
@@ -149,14 +152,46 @@ if (success) {
 }  }
 
   void _showMessage(String message, {bool isSuccess = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor:
-            isSuccess ? Colors.green.shade700 : colours.deepBurgundy,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: isSuccess
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
+        ),
+      );
   }
 
   Widget _sectionTitle(String title) {

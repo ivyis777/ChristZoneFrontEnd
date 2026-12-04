@@ -91,12 +91,7 @@ class _OtpVerificationPageState
     if (success) {
       _timer?.cancel();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Email verified successfully.'),
-          backgroundColor: colours.deepBurgundy,
-        ),
-      );
+      _showMessage('Email verified successfully.', success: true);
 
       Navigator.of(context).pop(true);
     } else {
@@ -127,7 +122,7 @@ class _OtpVerificationPageState
     if (success) {
       _otpController.clear();
       _startTimer();
-      _showMessage('A new OTP has been sent to your email.');
+      _showMessage('A new OTP has been sent to your email.', success: true);
     } else {
       _showMessage(
         LoginController.instance.errorMessage ??
@@ -136,14 +131,45 @@ class _OtpVerificationPageState
     }
   }
 
-  void _showMessage(String message) {
+  void _showMessage(String message, {bool success = false}) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
-          backgroundColor: colours.deepBurgundy,
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
         ),
       );
   }

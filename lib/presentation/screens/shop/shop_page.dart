@@ -254,12 +254,8 @@ class _ShopPageState extends State<ShopPage> {
                   _buildShopContent(),
                   ChristZoneFooter(
                     onLinkTap: (label) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '$label page will be connected later.',
-                          ),
-                        ),
+                      _showMessage(
+                        '$label page will be connected later.',
                       );
                     },
                   ),
@@ -270,6 +266,49 @@ class _ShopPageState extends State<ShopPage> {
         ],
       ),
     );
+  }
+
+  void _showMessage(String message, {bool success = false}) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
+        ),
+      );
   }
 
   void _goHome() {
@@ -866,6 +905,49 @@ class _ProductCardState extends State<_ProductCard> {
     });
   }
 
+  void _showMessage(String message, {bool success = false}) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
+        ),
+      );
+  }
+
   Future<void> _toggleWishlist() async {
     if (_isWishlistUpdating) return;
 
@@ -885,31 +967,18 @@ class _ProductCardState extends State<_ProductCard> {
             WishlistManager.instance.contains(wishlistProduct);
       });
 
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              _isWishlisted
-                  ? 'Product added to wishlist.'
-                  : 'Product removed from wishlist.',
-            ),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      _showMessage(
+        _isWishlisted
+            ? 'Product added to wishlist.'
+            : 'Product removed from wishlist.',
+        success: true,
+      );
     } catch (e) {
       debugPrint('Wishlist Button Error: $e');
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text('Wishlist update failed: $e'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      _showMessage('Wishlist update failed: $e');
     } finally {
       if (mounted) {
         setState(() {

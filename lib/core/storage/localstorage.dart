@@ -5,9 +5,12 @@ class SavedDeliveryAddress {
   final String id;
   final String name;
   final String mobile;
+  final String email;
   final String building;
   final String landmark;
+  final String village;
   final String city;
+  final String pincode;
   final String state;
   final String country;
 
@@ -15,9 +18,12 @@ class SavedDeliveryAddress {
     required this.id,
     required this.name,
     required this.mobile,
+    this.email = '',
     required this.building,
     required this.landmark,
+    this.village = '',
     required this.city,
+    this.pincode = '',
     required this.state,
     required this.country,
   });
@@ -27,11 +33,14 @@ class SavedDeliveryAddress {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       mobile: json['mobile']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
       building: json['building']?.toString() ?? '',
       landmark: json['landmark']?.toString() ?? '',
+      village: json['village']?.toString() ?? '',
       city: json['city']?.toString() ?? '',
+      pincode: json['pincode']?.toString() ?? '',
       state: json['state']?.toString() ?? '',
-      country: json['country']?.toString() ?? '',
+      country: json['country']?.toString() ?? 'India',
     );
   }
 
@@ -39,29 +48,37 @@ class SavedDeliveryAddress {
         'id': id,
         'name': name,
         'mobile': mobile,
+        'email': email,
         'building': building,
         'landmark': landmark,
+        'village': village,
         'city': city,
+        'pincode': pincode,
         'state': state,
         'country': country,
       };
 
   String get formattedAddress => [
-        name,
-        mobile,
-        building,
-        if (landmark.trim().isNotEmpty) landmark,
-        city,
-        state,
-        country,
-      ].where((value) => value.trim().isNotEmpty).join('\n');
+        'Name: $name',
+        'Mobile Number: $mobile',
+        'Email: $email',
+        'Address: ${[
+          building,
+          landmark,
+          village,
+          city,
+          pincode,
+          state,
+          country,
+        ].where((value) => value.trim().isNotEmpty).join(', ')}',
+      ].join('\n');
 
-  // Compact location-only text for the address selection popup.
-  // Name and mobile are already shown in the popup title.
   String get locationSummary => [
         building,
         landmark,
+        village,
         city,
+        pincode,
         state,
         country,
       ].where((value) => value.trim().isNotEmpty).join(', ');

@@ -139,8 +139,7 @@ class LoginService {
 
       // Preserve the current success and 503 OTP-delivery handling.
       if ((response.statusCode == 200 ||
-              response.statusCode == 201 ||
-              response.statusCode == 503) &&
+              response.statusCode == 201) &&
           decoded is Map) {
         return Map<String, dynamic>.from(decoded);
       }

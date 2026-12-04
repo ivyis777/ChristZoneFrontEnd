@@ -31,7 +31,7 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
   final _addressController = TextEditingController();
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
-  final _countryController = TextEditingController();
+  final _countryController = TextEditingController(text: 'India');
   final _pincodeController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
@@ -102,11 +102,40 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
 
   void _showSnack(String message, {bool error = false}) {
     if (!mounted) return;
+
+    const bottomOffset = 80.0;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              decoration: BoxDecoration(
+                color: error
+                    ? const Color(0xFF9D3030)
+                    : const Color(0xFF2E7D32),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: error ? const Color(0xFF9D3030) : colours.deepBurgundy,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.fromLTRB(16, 0, 16, bottomOffset),
+        padding: EdgeInsets.zero,
       ),
     );
   }
@@ -220,12 +249,67 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
         _addressController.clear();
         _cityController.clear();
         _stateController.clear();
-        _countryController.clear();
+        _countryController.text = 'India';
         _pincodeController.clear();
         _phoneController.clear();
         _emailController.clear();
         _messageController.clear();
       });
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Color(0xFF2E7654),
+                size: 54,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Bulk order placed successfully!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colours.deepBurgundy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Your bulk order enquiry has been submitted successfully.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colours.muted,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colours.burgundy,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('VIEW MY ORDERS'),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => const MyOrdersPage(),
@@ -565,7 +649,17 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
                 controller: _nameController,
                 keyboardType: TextInputType.text,
                 textCapitalization: TextCapitalization.words,
-                validator: (value) => _requiredValidator(value, 'Full name'),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
+                ],
+                validator: (value) {
+                  final name = value?.trim() ?? '';
+                  if (name.isEmpty) return 'Full name is required.';
+                  if (!RegExp(r'^[A-Za-z]+(?: [A-Za-z]+)*$').hasMatch(name)) {
+                    return 'Name can contain letters and spaces only.';
+                  }
+                  return null;
+                },
                 decoration: _inputDecoration('Your full name', Icons.person_outline),
               ),
               required: true,
@@ -574,11 +668,11 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
               'PHONE NUMBER',
               TextFormField(
                 controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                 inputFormatters: [
-    FilteringTextInputFormatter.digitsOnly,
-    LengthLimitingTextInputFormatter(10),
-  ],
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
                 validator: (value) {
                   final phone = value?.trim() ?? '';
                   if (phone.isEmpty) return 'Phone number is required.';
@@ -602,7 +696,15 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
                 validator: (value) {
                   final email = value?.trim() ?? '';
                   if (email.isEmpty) return 'Email address is required.';
-                  return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)
+                  // Require a valid local part, domain labels, and a 2-4
+                  // letter top-level domain. This rejects entries such as
+                  // venkatkurra10@gmail.commm.
+                  final emailPattern = RegExp(
+                    r'^[A-Za-z0-9]+(?:[._%+-][A-Za-z0-9]+)*@'
+                    r'(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+'
+                    r'[A-Za-z]{2,4}$',
+                  );
+                  return emailPattern.hasMatch(email)
                       ? null
                       : 'Enter a valid email address.';
                 },
@@ -683,8 +785,15 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
           ),
           const SizedBox(height: 12),
 
-          _fieldLabel('ADDITIONAL REQUIREMENTS', required: true),
-          TextFormField(controller: _messageController, maxLines: 3, validator: (value) => _requiredValidator(value, 'Additional requirements'), decoration: _inputDecoration('Mention quantities, event details, delivery or customisation...', Icons.notes_outlined)),
+          _fieldLabel('ADDITIONAL REQUIREMENTS (OPTIONAL)'),
+          TextFormField(
+            controller: _messageController,
+            maxLines: 3,
+            decoration: _inputDecoration(
+              'Mention quantities, event details, delivery or customisation...',
+              Icons.notes_outlined,
+            ),
+          ),
           const SizedBox(height: 14),
           _selectedProductsPreview(),
           const SizedBox(height: 14),

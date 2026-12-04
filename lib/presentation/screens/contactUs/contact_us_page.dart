@@ -61,11 +61,45 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
 
   void _snack(String text, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(text),
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: error ? Colors.red.shade700 : colours.deepBurgundy,
-    ));
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: error
+                      ? const Color(0xFF9D3030)
+                      : const Color(0xFF2E7D32),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
+        ),
+      );
   }
 
   Future<void> _showSubmissionDialog({
@@ -1012,6 +1046,9 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
                 Icons.person_outline_rounded,
                 maxLength: 150,
                 textCapitalization: TextCapitalization.words,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
+                ],
                 validator: (value) => value == null || value.trim().isEmpty
                     ? 'Please enter your full name'
                     : null,
@@ -1023,11 +1060,20 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
                 _phone,
                 'Enter your phone number',
                 Icons.phone_outlined,
-                keyboard: TextInputType.phone,
-                maxLength: 20,
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Please enter your phone number'
-                    : null,
+                keyboard: TextInputType.number,
+                maxLength: 10,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
+                validator: (value) {
+                  final phone = value?.trim() ?? '';
+                  if (phone.isEmpty) return 'Please enter your phone number';
+                  if (!RegExp(r'^[6-9][0-9]{9}$').hasMatch(phone)) {
+                    return 'Enter a valid 10-digit mobile number';
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 18),
               _label('EMAIL ADDRESS'),
@@ -1040,7 +1086,10 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
                 validator: (value) {
                   final email = value?.trim() ?? '';
                   if (email.isEmpty) return 'Please enter your email';
-                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+                  final emailPattern = RegExp(
+                    r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,63}$",
+                  );
+                  if (!emailPattern.hasMatch(email)) {
                     return 'Enter a valid email address';
                   }
                   return null;
@@ -1160,15 +1209,17 @@ class _ChristZoneContactUsPageState extends State<ChristZoneContactUsPage>
     int maxLines = 1,
     int? maxLength,
     TextCapitalization textCapitalization = TextCapitalization.none,
+    List<TextInputFormatter>? inputFormatters,
   }) => TextFormField(
     controller: controller,
     keyboardType: keyboard,
     textCapitalization: textCapitalization,
     maxLines: maxLines,
     maxLength: maxLength,
-    inputFormatters: maxLength == null
-        ? null
-        : [LengthLimitingTextInputFormatter(maxLength)],
+    inputFormatters: [
+      if (inputFormatters != null) ...inputFormatters,
+      if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+    ],
     validator: validator,
     style: const TextStyle(color: Color(0xFF292329), fontSize: 13),
     decoration: InputDecoration(

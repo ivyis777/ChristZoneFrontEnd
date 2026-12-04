@@ -5,13 +5,13 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../data/controllers/home_controller.dart';
 import '../../../data/models/product_model.dart';
 import '../../../core/storage/colours.dart';
 import '../shop/shop_page.dart';
 import '../cart/cart_screen.dart';
 import '../widgets/appbar.dart';
+import '../widgets/footer.dart';
 import '../wishlist/wishlist_page.dart';
 import '../aboutUs/about_us.dart';
 import '../bulkOrders/bulk_order_page.dart';
@@ -28,18 +28,6 @@ class ChristZoneHomePage extends StatefulWidget {
 class _ChristZoneHomePageState extends State<ChristZoneHomePage>
     with TickerProviderStateMixin {
   static const ink = Color(0xFF292329);
-  static const String whatsappUrl = 'https://wa.me/918296199947';
-  static const String instagramUrl = 'https://www.instagram.com/kamas_supplies?stkn=eGo2N2o4ZW1yZHpz';
-
-  Future<void> _openExternalLink(String url) async {
-    final uri = Uri.parse(url);
-    final opened = await launchUrl( uri,mode: LaunchMode.externalApplication,);
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open this link. Please try again.')),
-      );
-    }
-  }
 
   void _openShop({String? category, String searchQuery = ''}) {
     Navigator.push(
@@ -964,240 +952,7 @@ Widget _heroSection() {
   }
 
   Widget _footer() {
-    final width = MediaQuery.sizeOf(context).width;
-    final compact = width < 760;
-
-    Widget footerHeading(String title) => Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: Text(
-            title.toUpperCase(),
-            style: const TextStyle(
-              color: Color(0xFFE4C98F),
-              fontSize: 10,
-              letterSpacing: 1.7,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        );
-
-    Widget footerLink(String title, VoidCallback onTap) => Padding(
-          padding: const EdgeInsets.only(bottom: 11),
-          child: InkWell(
-            onTap: onTap,
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: Color(0xFFE9DDE1),
-                fontSize: 11,
-                height: 1.4,
-              ),
-            ),
-          ),
-        );
-
-    Widget companyColumn() => SizedBox(
-          width: compact ? width - 56 : 150,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              footerHeading('Company'),
-              footerLink('About Us', () {}),
-              footerLink('The Team', () {}),
-              footerLink('Contact Us', () {}),
-              footerLink('Our Blog', () {}),
-            ],
-          ),
-        );
-
-    Widget serviceColumn() => SizedBox(
-          width: compact ? width - 56 : 175,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              footerHeading('Customer Service'),
-              footerLink('Shipping', () {}),
-              footerLink('FAQ', () {}),
-              footerLink('Order Tracking', () {}),
-              footerLink('Privacy Policy', () => _openExternalLink(
-                'https://ivyis777.github.io/christzone-privacy-policy/',
-              )),
-              footerLink('Help', () {}),
-            ],
-          ),
-        );
-
-    Widget contactColumn() => SizedBox(
-          width: compact ? width - 56 : 285,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              footerHeading('Contact'),
-              const Text(
-                'Dr. K. Ramesh, EDEN House\n'
-                'No. 81, 7th Cross, SSA’s Emerald Meadows Layout,\n'
-                'Mahadevakodigehalli, Gopalpura,\n'
-                'Bangalore – 562149',
-                style: TextStyle(
-                  color: Color(0xFFE9DDE1),
-                  fontSize: 10,
-                  height: 1.7,
-                ),
-              ),
-              const SizedBox(height: 13),
-              InkWell(
-                onTap: () => _openExternalLink('mailto:order@christzone.in'),
-                child: const Text(
-                  'order@christzone.in',
-                  style: TextStyle(color: Color(0xFFE9DDE1), fontSize: 11),
-                ),
-              ),
-              const SizedBox(height: 10),
-              InkWell(
-                onTap: () => _openExternalLink('tel:+918296199947'),
-                child: const Text(
-                  '+91 82961 99947',
-                  style: TextStyle(color: Color(0xFFE9DDE1), fontSize: 11),
-                ),
-              ),
-            ],
-          ),
-        );
-
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF32101F),
-            Color(0xFF50172D),
-            Color(0xFF351321),
-          ],
-        ),
-        border: Border(top: BorderSide(color: Color(0xFFC9A15B), width: 1.2)),
-      ),
-      padding: EdgeInsets.fromLTRB(compact ? 25 : 64, 48, compact ? 25 : 64, 22),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return Wrap(
-                spacing: compact ? 28 : 55,
-                runSpacing: 32,
-                children: [
-                  SizedBox(
-                    width: compact ? constraints.maxWidth : 250,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'CHRIST ZONE',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            letterSpacing: 2.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'WHERE BIBLE COMES ALIVE',
-                          style: TextStyle(
-                            color: Color(0xFFE4C98F),
-                            fontSize: 9,
-                            letterSpacing: 2,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 17),
-                        const Text(
-                          'A dedicated online marketplace for Christian products, '
-                          'Bible-inspired gifts and meaningful faith-based living.',
-                          style: TextStyle(
-                            color: Color(0xFFE9DDE1),
-                            fontSize: 11,
-                            height: 1.7,
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        Row(
-                          children: [
-                            _socialButton(
-                              icon: Icons.camera_alt_outlined,
-                              tooltip: 'Instagram',
-                              color: const Color(0xFFE5B7C9),
-                              onTap: () => _openExternalLink(instagramUrl),
-                            ),
-                            const SizedBox(width: 10),
-                            _socialButton(
-                              icon: Icons.chat_bubble_outline_rounded,
-                              tooltip: 'WhatsApp',
-                              color: const Color(0xFF8FE0A5),
-                              onTap: () => _openExternalLink(whatsappUrl),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  companyColumn(),
-                  serviceColumn(),
-                  contactColumn(),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 35),
-          const Divider(color: Colors.white24),
-          const SizedBox(height: 17),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            runSpacing: 10,
-            children: const [
-              Text(
-                '© 2026 CHRIST ZONE. All rights reserved.',
-                style: TextStyle(color: Colors.white60, fontSize: 10),
-              ),
-              Text(
-                'Faith • Style • Purpose',
-                style: TextStyle(
-                  color: Color(0xFFE4C98F),
-                  fontSize: 10,
-                  letterSpacing: 1.2,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _socialButton({
-    required IconData icon,
-    required String tooltip,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(30),
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(.09),
-            shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFFD7B477).withOpacity(.55)),
-          ),
-          child: Icon(icon, color: color, size: 19),
-        ),
-      ),
-    );
+    return const ChristZoneFooter();
   }
 
   Widget _aboutChristZoneSection() {

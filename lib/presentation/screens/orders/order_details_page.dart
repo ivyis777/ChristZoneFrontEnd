@@ -155,7 +155,7 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: () => Get.back(),
+          onTap: () => Navigator.of(context).pop(),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -432,9 +432,9 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
             _currency(order.shippingCharge),
           ),
 
-          const SizedBox(height: 15),
+          const SizedBox(height: 25),
           Divider(color: colours.gold.withOpacity(0.3)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
 
           _infoRow(
             'Final Amount',
@@ -462,22 +462,32 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
 
     final commentsCard = _buildOrderNotes(order);
 
+    final hasComments =
+        order.orderNotes?.trim().isNotEmpty == true ||
+        order.adminDescription?.trim().isNotEmpty == true;
+
     if (isMobile) {
       return Column(
         children: [
           shippingAddressCard,
-          const SizedBox(height: 15),
-          commentsCard,
+          if (hasComments) ...[
+            const SizedBox(height: 15),
+            commentsCard,
+          ],
         ],
       );
+    }
+
+    if (!hasComments) {
+      return shippingAddressCard;
     }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: shippingAddressCard),
+        Expanded(flex: 3, child: shippingAddressCard),
         const SizedBox(width: 15),
-        Expanded(child: commentsCard),
+        Expanded(flex: 2, child: commentsCard),
       ],
     );
   }
@@ -487,6 +497,111 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
     String? address,
     IconData icon,
   ) {
+    final rawAddress = (address ?? '').replaceAll('\r', '').trim();
+
+    String extractField(RegExp pattern, {String fallback = 'Not available'}) {
+      final match = pattern.firstMatch(rawAddress);
+      final value = match?.group(1)?.trim();
+      return value == null || value.isEmpty ? fallback : value;
+    }
+
+    final name = extractField(
+      RegExp(r'(?:^|\n)\s*Name\s*:\s*([^\n,]+)', caseSensitive: false),
+      fallback: rawAddress.isNotEmpty
+          ? rawAddress.split('\n').first.replaceFirst(
+                RegExp(r'^Name\s*:\s*', caseSensitive: false),
+                '',
+              ).trim()
+          : 'Not available',
+    );
+
+    final mobile = extractField(
+      RegExp(
+        r'(?:^|\n)\s*(?:Mobile(?:\s*Number)?|Phone(?:\s*Number)?)\s*:\s*([^\n,]+)',
+        caseSensitive: false,
+      ),
+      fallback: rawAddress.split('\n').length > 1
+          ? rawAddress.split('\n')[1].replaceFirst(
+                RegExp(
+                  r'^(?:Mobile(?:\s*Number)?|Phone(?:\s*Number)?)\s*:\s*',
+                  caseSensitive: false,
+                ),
+                '',
+              ).trim()
+          : 'Not available',
+    );
+
+    final email = extractField(
+      RegExp(r'Email\s*:\s*([^,\n]+)', caseSensitive: false),
+    );
+
+    final addressMatch = RegExp(
+      r'Address\s*:\s*(.*)',
+      caseSensitive: false,
+      dotAll: true,
+    ).firstMatch(rawAddress);
+
+    String fullAddress;
+    if (addressMatch != null) {
+      fullAddress = addressMatch.group(1)!.trim();
+    } else {
+      // Fallback for address strings that do not contain an explicit
+      // "Address:" label.
+      fullAddress = rawAddress
+          .split('\n')
+          .skip(2)
+          .where((line) => !line.trim().toLowerCase().startsWith('email:'))
+          .join(', ')
+          .replaceFirst(RegExp(r'^Address\s*:\s*', caseSensitive: false), '')
+          .trim();
+    }
+
+    fullAddress = fullAddress
+        .replaceAll(RegExp(r'\s*\n\s*'), ', ')
+        .replaceAll(RegExp(r',\s*,'), ', ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    if (fullAddress.isEmpty) {
+      fullAddress = 'Address not available';
+    }
+
+    Widget detailRow(String label, String value) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 13),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 500,
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: colours.muted,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                value,
+                textAlign: TextAlign.left,
+                softWrap: true,
+                style: TextStyle(
+                  color: colours.deepBurgundy,
+                  fontSize: 13,
+                  height: 1.6,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -511,17 +626,11 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
               ),
             ],
           ),
-          const SizedBox(height: 15),
-          Text(
-            address?.isNotEmpty == true
-                ? address!
-                : 'Address not available',
-            style: TextStyle(
-              color: colours.muted,
-              fontSize: 13,
-              height: 1.6,
-            ),
-          ),
+          const SizedBox(height: 22),
+          detailRow('Name', name),
+          detailRow('Mobile No.', mobile),
+          detailRow('Email', email),
+          detailRow('Address', fullAddress),
         ],
       ),
     );
@@ -534,16 +643,16 @@ class _OrderDetailsPageState extends State<OrderDetailsPage> {
         children: [
           _buildSectionTitle('Delivery Information'),
           const SizedBox(height: 18),
-          _infoRow(
-            'Courier',
-            order.courierName ?? 'Not assigned',
-          ),
-          const SizedBox(height: 13),
-          _infoRow(
-            'Tracking Number',
-            order.trackingNumber ?? 'Not available',
-          ),
-          const SizedBox(height: 13),
+          // _infoRow(
+          //   'Courier',
+          //   order.courierName ?? 'Not assigned',
+          // ),
+          // const SizedBox(height: 13),
+          // _infoRow(
+          //   'Tracking Number',
+          //   order.trackingNumber ?? 'Not available',
+          // ),
+          // const SizedBox(height: 13),
           _infoRow(
             'Order Status',
             _capitalize(order.orderStatus),

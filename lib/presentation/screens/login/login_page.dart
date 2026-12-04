@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/storage/colours.dart';
 import '../../../data/controllers/login_controller.dart';
@@ -181,7 +182,7 @@ if (success) {
   if (widget.returnToPreviousPage) {
     Navigator.of(context).pop(true);
   } else {
-    _showMessage('Login successful.');
+    _showMessage('Login successful.', success: true);
     _openHome();
   }
 } else {
@@ -249,7 +250,7 @@ if (success) {
           });
 
           _formKey.currentState?.reset();
-          _showMessage('Email verified successfully. Please login.');
+          _showMessage('Email verified successfully. Please login.', success: true);
         }
       } else {
         final fieldErrors =
@@ -289,14 +290,45 @@ if (success) {
     }
   }
 
-  void _showMessage(String message) {
+  void _showMessage(String message, {bool success = false}) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: success
+                      ? const Color(0xFF2E7D32)
+                      : const Color(0xFF9D3030),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: colours.deepBurgundy,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
+          padding: EdgeInsets.zero,
         ),
       );
   }
@@ -708,6 +740,10 @@ if (success) {
                 controller: _firstNameController,
                 forceErrorText: _isRegister ? _backendFieldError('first_name') : null,
                 onChanged: (_) => _clearBackendFieldError('first_name'),
+                keyboardType: TextInputType.name,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
+                ],
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 decoration: _inputDecoration(
@@ -726,6 +762,10 @@ if (success) {
                 controller: _lastNameController,
                 forceErrorText: _isRegister ? _backendFieldError('last_name') : null,
                 onChanged: (_) => _clearBackendFieldError('last_name'),
+                keyboardType: TextInputType.name,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
+                ],
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 decoration: _inputDecoration(
@@ -755,7 +795,7 @@ if (success) {
                 }
 
                 if (!RegExp(
-                  r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                  r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,4}$",
                 ).hasMatch(email)) {
                   return 'Enter a valid email address.';
                 }
@@ -780,7 +820,11 @@ if (success) {
                     ? _backendFieldError('mobile')
                     : null,
                 onChanged: (_) => _clearBackendFieldError('mobile'),
-                keyboardType: TextInputType.phone,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(10),
+                ],
                 maxLength: 10,
                 textInputAction: TextInputAction.next,
                 validator: (value) {
@@ -831,9 +875,9 @@ if (success) {
                 return null;
               },
               decoration: _inputDecoration(
-  hint: 'abcde@123',
-  icon: Icons.lock_outline_rounded,
-).copyWith(
+                hint: _isRegister ? 'At least 8 characters' : 'Enter your password',
+                icon: Icons.lock_outline_rounded,
+              ).copyWith(
                 suffixIcon: IconButton(
                   onPressed: () {
                     setState(() {
