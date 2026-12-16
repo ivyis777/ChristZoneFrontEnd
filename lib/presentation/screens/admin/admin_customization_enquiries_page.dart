@@ -892,7 +892,7 @@ class _AdminCustomizationEnquiriesPageState
             ),
             const SizedBox(height: 3),
             Text(
-              '₹${item.quotedPrice}',
+              '₹${(double.tryParse(item.quotedPrice ?? '') ?? 0.0).toStringAsFixed(2)}',
               style: const TextStyle(
                 color: colours.burgundy,
                 fontSize: 18,
@@ -1166,6 +1166,13 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
   }
 
   Future<void> _saveQuotation() async {
+    if (widget.item.isPaid &&
+        _priceController.text.trim() !=
+            (widget.item.quotedPrice ?? '').trim()) {
+      _showDialogError('A paid quotation amount cannot be changed.');
+      return;
+    }
+
     if (_adminNotesController.text.trim().isEmpty) {
       _showDialogError('Please enter admin notes.');
       return;
@@ -1454,18 +1461,26 @@ class _EnquiryDetailsDialogState extends State<_EnquiryDetailsDialog> {
                       const SizedBox(height: 22),
                       _detailSectionTitle('TOTAL QUOTATION'),
                       const SizedBox(height: 7),
-                      const Text(
-                        'Enter one final amount for the complete enquiry, '
-                        'not a per-unit price.',
+                      Text(
+                        item.isPaid
+                            ? 'Payment is completed. The agreed quotation amount is locked.'
+                            : 'Enter one final amount for the complete enquiry, '
+                                'not a per-unit price.',
                         style: TextStyle(
-                          color: colours.muted,
+                          color: item.isPaid
+                              ? const Color(0xFF34734D)
+                              : colours.muted,
                           fontSize: 11,
                           height: 1.5,
+                          fontWeight:
+                              item.isPaid ? FontWeight.w600 : FontWeight.normal,
                         ),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _priceController,
+                        readOnly: item.isPaid,
+                        showCursor: !item.isPaid,
                         onChanged: (_) {
                           if (_dialogErrorMessage != null) {
                             setState(() => _dialogErrorMessage = null);

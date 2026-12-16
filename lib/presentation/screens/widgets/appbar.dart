@@ -317,7 +317,8 @@ class _ChristZoneAppBarState extends State<ChristZoneAppBar> {
             children: [
               Container(
                 constraints: BoxConstraints(
-  minHeight: compact ? 65 : 78,
+  // minHeight: compact ? 65 : 78,
+  minHeight: compact ? 65 : 68,
 ),
 padding: EdgeInsets.symmetric(
   horizontal: compact ? 16 : 30,
@@ -336,7 +337,7 @@ padding: EdgeInsets.symmetric(
                   children: [
                     _buildLogo(
                       width: verySmall ? 142 : (compact ? 180 : 232),
-                      height: compact ? 54 : 62,
+                      height: compact ? 54 : 54,
                     ),
                     const Spacer(),
                     if (!compact) ...[
@@ -448,7 +449,8 @@ padding: EdgeInsets.symmetric(
       child: InkWell(
         onTap: widget.onHomeTap,
         child: Image.asset(
-          'assets/images/christlogo.jpeg',
+          // 'assets/images/christlogo.jpeg',
+          'assets/images/christzone_logo1.jpeg.jpeg',
           fit: BoxFit.contain,
           alignment: Alignment.centerLeft,
           errorBuilder: (context, error, stackTrace) {

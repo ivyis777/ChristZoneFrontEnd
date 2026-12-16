@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/storage/colours.dart';
@@ -99,20 +100,22 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
       }
     });
   }
-
   void _showSnack(String message, {bool error = false}) {
-    if (!mounted) return;
+  if (!mounted) return;
 
-    const bottomOffset = 80.0;
-
-    ScaffoldMessenger.of(context).showSnackBar(
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
       SnackBar(
         content: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
+            constraints: const BoxConstraints(maxWidth: 320),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 13,
+              ),
               decoration: BoxDecoration(
                 color: error
                     ? const Color(0xFF9D3030)
@@ -134,12 +137,11 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.transparent,
         elevation: 0,
-        margin: EdgeInsets.fromLTRB(16, 0, 16, bottomOffset),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 80),
         padding: EdgeInsets.zero,
       ),
     );
-  }
-
+}
   Future<void> _showLoginRequiredDialog() async {
     final shouldLogin = await showDialog<bool>(
       context: context,
@@ -148,9 +150,24 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
         ),
-        title: const Text('Login Required'),
-        content: const Text(
-          'Please log in to submit your bulk order enquiry.',
+        content: SizedBox(
+          width: 280,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: const [
+              Text(
+                'Login Required',
+                style: TextStyle(
+                  color: colours.deepBurgundy,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text('Please log in to continue.'),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -198,11 +215,9 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
       return;
     }
 
-    if (!LoginController.instance.isLoggedIn ||
-        (LoginController.instance.accessToken ?? '').isEmpty) {
-      await _showLoginRequiredDialog();
-      return;
-    }
+    final isLoggedIn =
+        LoginController.instance.isLoggedIn &&
+        (LoginController.instance.accessToken ?? '').trim().isNotEmpty;
 
     final quantitiesComment = _products
         .where((product) => (_quantities[product.id] ?? 0) > 0)
@@ -216,6 +231,7 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
     ].join('\n\n');
 
     final sent = await _controller.submitEnquiry(
+      isGuest: !isLoggedIn,
       enquiry: BulkOrderEnquiryModel(
         products: _products
             .where((product) => (_quantities[product.id] ?? 0) > 0)
@@ -241,87 +257,98 @@ class _ChristZoneBulkOrdersPageState extends State<ChristZoneBulkOrdersPage>
     );
 
     if (!mounted) return;
-    if (sent) {
-      // Clear the form before navigating away.
-      setState(() {
-        _quantities.clear();
-        _nameController.clear();
-        _addressController.clear();
-        _cityController.clear();
-        _stateController.clear();
-        _countryController.text = 'India';
-        _pincodeController.clear();
-        _phoneController.clear();
-        _emailController.clear();
-        _messageController.clear();
-      });
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.check_circle_rounded,
-                color: Color(0xFF2E7654),
-                size: 54,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Bulk order placed successfully!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: colours.deepBurgundy,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Your bulk order enquiry has been submitted successfully.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: colours.muted,
-                  fontSize: 13,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colours.burgundy,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('VIEW MY ORDERS'),
-            ),
-          ],
-        ),
-      );
 
-      if (!mounted) return;
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const MyOrdersPage(),
-        ),
-      );
-    } else {
+    if (!sent) {
       _showSnack(
         _controller.errorMessage ??
             'Enquiry could not be sent. Please try again.',
         error: true,
       );
+      return;
     }
+
+    // Guest: the enquiry has already been submitted and the backend
+    // has handled the admin email. Keep all entered details on screen,
+    // then ask the guest to log in. Do not submit the enquiry again.
+    if (!isLoggedIn) {
+      await _showLoginRequiredDialog();
+      return;
+    }
+
+    // Logged-in customer: preserve the existing success flow.
+    setState(() {
+      _quantities.clear();
+      _nameController.clear();
+      _addressController.clear();
+      _cityController.clear();
+      _stateController.clear();
+      _countryController.text = 'India';
+      _pincodeController.clear();
+      _phoneController.clear();
+      _emailController.clear();
+      _messageController.clear();
+    });
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Color(0xFF2E7654),
+              size: 54,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Bulk order placed successfully!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colours.deepBurgundy,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Your bulk order enquiry has been submitted successfully.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: colours.muted,
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colours.burgundy,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('VIEW MY ORDERS'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MyOrdersPage(),
+      ),
+    );
   }
 
   @override

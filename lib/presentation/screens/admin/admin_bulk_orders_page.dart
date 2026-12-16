@@ -49,6 +49,9 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
 
   bool _isQuoted(AdminBulkOrderEnquiryModel item) => item.quotedPrice != null && item.quotedPrice! > 0;
 
+  bool _isPaid(AdminBulkOrderEnquiryModel item) =>
+      item.paymentStatus.trim().toLowerCase() == 'success';
+
   double _displayPaymentAmount(AdminBulkOrderEnquiryModel item) {
     final isPaid = item.paymentStatus.trim().toLowerCase() == 'success';
     return isPaid ? (item.paymentAmount ?? 0.0) : 0.0;
@@ -964,6 +967,7 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
           return StatefulBuilder(
             builder: (context, setDialogState) {
               final quoted = _isQuoted(item);
+              final paid = _isPaid(item);
               return Dialog(
                 insetPadding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
@@ -1194,13 +1198,15 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                               const SizedBox(height: 9),
                               TextField(
                                 controller: priceController,
-                                enabled: !isSaving,
+                                enabled: !isSaving && !paid,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                   decimal: true,
                                 ),
                                 decoration: InputDecoration(
-                                  hintText: 'Enter total quotation',
+                                  hintText: paid
+                                      ? 'Quotation locked after payment'
+                                      : 'Enter total quotation',
                                   prefixText: '₹ ',
                                   filled: true,
                                   fillColor: _surface,
@@ -1225,6 +1231,17 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                   ),
                                 ),
                               ),
+                              if (paid) ...[
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'Payment is completed. The agreed quotation amount is locked.',
+                                  style: TextStyle(
+                                    color: Color(0xFF34734D),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                               if (quoted) ...[
                                 const SizedBox(height: 8),
                                 Text(
@@ -1248,8 +1265,9 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                               notesController.text.trim();
                                           final rawPrice =
                                               priceController.text.trim();
-                                          final price =
-                                              double.tryParse(rawPrice);
+                                          final price = paid
+                                              ? item.quotedPrice
+                                              : double.tryParse(rawPrice);
 
                                           if (notes.isEmpty) {
                                             _showDialogError(
@@ -1258,14 +1276,15 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                             );
                                             return;
                                           }
-                                          if (price == null ||
-                                              !price.isFinite ||
-                                              price <= 0 ||
-                                              price > 9999999999.99 ||
-                                              ((price * 100) -
-                                                          (price * 100).round())
-                                                      .abs() >
-                                                  0.000001) {
+                                          if (!paid &&
+                                              (price == null ||
+                                                  !price.isFinite ||
+                                                  price <= 0 ||
+                                                  price > 9999999999.99 ||
+                                                  ((price * 100) -
+                                                              (price * 100).round())
+                                                          .abs() >
+                                                      0.000001)) {
                                             _showDialogError(
                                               dialogContext,
                                               'Enter a valid quotation.',
@@ -1294,21 +1313,23 @@ class _AdminBulkOrdersPageState extends State<AdminBulkOrdersPage> {
                                             return;
                                           }
 
-                                          final priceSaved = await _controller
-                                              .updateAdminBulkOrderPrice(
-                                            enquiryId: item.enquiryId,
-                                            quotedPrice: price,
-                                          );
-
-                                          if (!dialogContext.mounted) return;
-                                          if (!priceSaved) {
-                                            setDialogState(
-                                                () => isSaving = false);
-                                            _showDialogError(
-                                              dialogContext,
-                                              'Notes were saved, but quotation failed: ${_controller.adminUpdateError ?? 'Please retry the quotation.'}',
+                                          if (!paid) {
+                                            final priceSaved = await _controller
+                                                .updateAdminBulkOrderPrice(
+                                              enquiryId: item.enquiryId,
+                                              quotedPrice: price!,
                                             );
-                                            return;
+
+                                            if (!dialogContext.mounted) return;
+                                            if (!priceSaved) {
+                                              setDialogState(
+                                                  () => isSaving = false);
+                                              _showDialogError(
+                                                dialogContext,
+                                                'Notes were saved, but quotation failed: ${_controller.adminUpdateError ?? 'Please retry the quotation.'}',
+                                              );
+                                              return;
+                                            }
                                           }
 
                                          await _controller.fetchAdminBulkEnquiries(
@@ -1339,8 +1360,8 @@ await showDialog<void>(
             size: 55,
           ),
           const SizedBox(height: 15),
-          const Text(
-            'Quotation Saved Successfully!',
+          Text(
+            paid ? 'Admin Notes Saved Successfully!' : 'Quotation Saved Successfully!',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: colours.burgundy,
@@ -1349,8 +1370,10 @@ await showDialog<void>(
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Admin notes and quotation amount have been saved successfully.',
+          Text(
+            paid
+                ? 'Admin notes have been saved successfully. The paid quotation remains locked.'
+                : 'Admin notes and quotation amount have been saved successfully.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: colours.muted,
@@ -1394,7 +1417,9 @@ Navigator.pop(dialogContext);
                                   label: Text(
                                     isSaving
                                         ? 'SAVING...'
-                                        : 'SAVE NOTES & QUOTATION',
+                                        : paid
+                                            ? 'SAVE ADMIN NOTES'
+                                            : 'SAVE NOTES & QUOTATION',
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: colours.gold,
@@ -1575,11 +1600,11 @@ Navigator.pop(dialogContext);
             builder: (context, constraints) {
               final stacked = constraints.maxWidth < 390;
               final priceButton = OutlinedButton.icon(
-                onPressed: _controller.isUpdatingBulkPrice
+                onPressed: (_controller.isUpdatingBulkPrice || _isPaid(item))
                     ? null
                     : () => _showPriceDialog(item),
                 icon: const Icon(Icons.currency_rupee, size: 17),
-                label: const Text('Update Price'),
+                label: Text(_isPaid(item) ? 'Price Locked' : 'Update Price'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colours.burgundy,
                   side: const BorderSide(color: colours.burgundy),
@@ -1645,6 +1670,14 @@ Navigator.pop(dialogContext);
   }
 
   Future<void> _showPriceDialog(AdminBulkOrderEnquiryModel enquiry) async {
+    if (_isPaid(enquiry)) {
+      _showSnack(
+        'Payment is completed. The quotation amount is locked.',
+        success: false,
+      );
+      return;
+    }
+
     final priceController = TextEditingController(
       text: enquiry.quotedPrice?.toStringAsFixed(2) ?? '',
     );
@@ -1694,6 +1727,15 @@ Navigator.pop(dialogContext);
                     onPressed: isSaving
                         ? null
                         : () async {
+                            if (_isPaid(enquiry)) {
+                              _showSnack(
+                                'Payment is completed. The quotation amount is locked.',
+                                success: false,
+                              );
+                              Navigator.pop(dialogContext);
+                              return;
+                            }
+
                             final raw = priceController.text.trim();
                             final price = double.tryParse(raw);
                             if (price == null ||

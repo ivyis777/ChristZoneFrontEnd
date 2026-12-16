@@ -47,29 +47,46 @@ class ChristZoneFooter extends StatelessWidget {
       );
   }
 
-  void _handleLink(String label, BuildContext context) {
-    if (label == 'About Us') {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const ChristZoneAboutUsPage(),
-        ),
-      );
-      return;
-    }
-    if (label == 'Contact Us') {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const ChristZoneContactUsPage(),
-        ),
-      );
-      return;
-    }
-    if (label == 'Privacy Policy') {
-      _openUrl('https://ivyis777.github.io/christzone-privacy-policy/', context);
-      return;
-    }
-    onLinkTap?.call(label);
+ 
+void _handleLink(String label, BuildContext context) {
+  if (label == 'About Us') {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ChristZoneAboutUsPage(),
+      ),
+    );
+    return;
   }
+
+  if (label == 'Contact Us' || label == 'Help') {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ChristZoneContactUsPage(),
+      ),
+    );
+    return;
+  }
+
+  if (label == 'FAQ') {
+    _openUrl('https://christzone.in/faq/', context);
+    return;
+  }
+
+  if (label == 'Our Blog') {
+    _openUrl('https://christzone.in/blog-list/', context);
+    return;
+  }
+
+  if (label == 'Privacy Policy') {
+    _openUrl(
+      'https://ivyis777.github.io/christzone-privacy-policy/',
+      context,
+    );
+    return;
+  }
+
+  onLinkTap?.call(label);
+}
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +358,7 @@ class ChristZoneFooter extends StatelessWidget {
             runSpacing: 10,
             children: const [
               Text(
-                '© 2026 CHRIST ZONE. All rights reserved.',
+                '© 2026 Kamas Supplies Private Limited. All rights reserved.',
                 style: TextStyle(color: Colors.white60, fontSize: 11),
               ),
               Text(

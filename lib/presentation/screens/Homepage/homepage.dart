@@ -228,9 +228,10 @@ Widget _heroSection() {
   return LayoutBuilder(
     builder: (context, constraints) {
       final mobile = constraints.maxWidth < 720;
-      final heroHeight = mobile
-          ? constraints.maxWidth * 9 / 16
-          : 610.0;
+      // final heroHeight = mobile
+      //     ? constraints.maxWidth * 9 / 16
+      //     : 610.0;
+      final heroHeight = constraints.maxWidth * 9 / 16;
       Widget heroBackground() {
         if (currentPromotion != null) {
           return Image.network(
@@ -1596,29 +1597,6 @@ class _CategoryTileState extends State<_CategoryTile> {
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 400),
-                              width: 142,
-                              height: 142,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white.withOpacity(
-                                  _hovering ? .88 : .68,
-                                ),
-                                border: Border.all(
-                                  color: const Color(0xFFD8BC8B).withOpacity(.65),
-                                  width: 1,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFF8C5B42)
-                                        .withOpacity(_hovering ? .13 : .045),
-                                    blurRadius: _hovering ? 20 : 10,
-                                    spreadRadius: _hovering ? 3 : 0,
-                                  ),
-                                ],
-                              ),
-                            ),
                             AnimatedScale(
                               scale: _hovering ? 1.14 : 1,
                               duration: const Duration(milliseconds: 420),
