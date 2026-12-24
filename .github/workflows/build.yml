@@ -1,0 +1,52 @@
+name: ChristZone Frontend CI
+
+on:
+  push:
+    branches:
+      - front
+
+  pull_request:
+    branches:
+      - front
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Check Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze source code
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build Flutter web application
+        run: flutter build web --release --base-href /
+
+      - name: Upload production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: christzone-frontend
+          path: build/web/
+          retention-days: 14
+          if-no-files-found: error
