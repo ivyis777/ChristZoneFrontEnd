@@ -22,6 +22,10 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v6
 
+      # Fix case-sensitive import path
+      - name: Fix import path
+        run: sed -i 's|screens/HomePage/|screens/Homepage/|g' lib/main.dart
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
