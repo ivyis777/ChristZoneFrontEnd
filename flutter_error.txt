@@ -1,0 +1,600 @@
+Launching lib\main.dart on RMX3785 in debug mode...
+Running Gradle task 'assembleDebug'...                          
+Warning: Flutter support for your project's Gradle version (9.3.1) will soon be dropped. Please upgrade your Gradle version to a version of at least 9.5.0 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's gradle version is typically defined in the gradle wrapper file. By default, this can be found at D:\ChristZoneFrontEnd-front\ChristZoneFrontEnd-front\android/gradle/wrapper/gradle-wrapper.properties. 
+For more information, see https://docs.gradle.org/current/userguide/gradle_wrapper.html.
+
+Warning: Flutter support for your project's Android Gradle Plugin version (Android Gradle Plugin version 9.1.1) will soon be dropped. Please upgrade your Android Gradle Plugin version to a version of at least Android Gradle Plugin version 9.3.1 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's AGP version is typically defined in the plugins block of the `settings.gradle` file (D:\ChristZoneFrontEnd-front\ChristZoneFrontEnd-front\android/settings.gradle), by a plugin with the id of com.android.application. 
+If you don't see a plugins block, your project was likely created with an older template version. In this case it is most likely defined in the top-level build.gradle file (D:\ChristZoneFrontEnd-front\ChristZoneFrontEnd-front\android/build.gradle) by the following line in the dependencies block of the buildscript: "classpath 'com.android.tools.build:gradle:<version>'".
+
+Warning: Flutter support for your project's Kotlin version (2.4.10) will soon be dropped. Please upgrade your Kotlin version to a version of at least 2.4.20 soon.
+Alternatively, use the flag "--android-skip-build-dependency-validation" to bypass this check.
+
+Potential fix: Your project's KGP version is typically defined in the plugins block of the `settings.gradle` file (D:\ChristZoneFrontEnd-front\ChristZoneFrontEnd-front\android/settings.gradle), by a plugin with the id of org.jetbrains.kotlin.android. 
+If you don't see a plugins block, your project was likely created with an older template version, in which case it is most likely defined in the top-level build.gradle file (D:\ChristZoneFrontEnd-front\ChristZoneFrontEnd-front\android/build.gradle) by the ext.kotlin_version property.
+
+Running Gradle task 'assembleDebug'...                             19.8s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...       
+W/FlutterLoader(19684): If you are trying to specify io.flutter.embedding.engine.loader.FlutterLoader.aot-shared-library-name in your application manifest, please make sure to use the new metadata key name: io.flutter.embedding.android.AOTSharedLibraryName
+E/FlutterLoader(19684): External path /libandroid_release_android_library_flutter_artifacts.so rejected; not overriding aot-shared-library-name.
+E/FlutterLoader(19684): Skipping unsafe AOT shared library name flag: libandroid_release_android_library_flutter_artifacts.so. Please ensure that the library is vetted and placed in your application's internal storage.
+W/FlutterLoader(19684): If you are trying to specify io.flutter.embedding.engine.loader.FlutterLoader.flutter-assets-dir in your application manifest, please make sure to use the new metadata key name: io.flutter.embedding.android.FlutterAssetsDir
+I/flutter (19684): [IMPORTANT:flutter/shell/common/shell.cc(530)] [Action Required]: Impeller opt-out deprecated.
+I/flutter (19684):     The application opted out of Impeller by either using the
+I/flutter (19684):     `--no-enable-impeller` flag or the
+I/flutter (19684):     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+I/flutter (19684):     These options are going to go away in an upcoming Flutter release. Remove
+I/flutter (19684):     the explicit opt-out. If you need to opt-out, please report a bug describing
+I/flutter (19684):     the issue.
+I/flutter (19684): 
+I/flutter (19684):     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+I/flutter (19684): 
+Installing build\app\outputs\flutter-apk\app-debug.apk...          40.1s
+Error: ADB exited with exit code 1
+Performing Streamed Install
+
+adb.exe: failed to install D:\ChristZoneFrontEnd-front\ChristZoneFrontEnd-front\build\app\outputs\flutter-apk\app-debug.apk: Failure [INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl651492739.tmp]
+Uninstalling old version...
+Installing build\app\outputs\flutter-apk\app-debug.apk...          11.7s
+D/FlutterJNI(22764): Beginning load of flutter...
+D/FlutterJNI(22764): flutter (null) was loaded normally!
+I/flutter (22764): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(74)] Using the Impeller rendering backend (Vulkan).
+D/FlutterRenderer(22764): Width is zero. 0,0
+Syncing files to device RMX3785...                                 375ms
+
+Flutter run key commands.
+r Hot reload. 
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on RMX3785 is available at: http://127.0.0.1:53053/ZE1ZH1M6qYg=/
+The Flutter DevTools debugger and profiler on RMX3785 is available at: http://127.0.0.1:53053/ZE1ZH1M6qYg=/devtools/?uri=ws://127.0.0.1:53053/ZE1ZH1M6qYg=/ws
+D/VRI[MainActivity](22764): dispatchAppVisibility visible:true
+
+══╡ EXCEPTION CAUGHT BY WIDGETS LIBRARY ╞═══════════════════════════════════════════════════════════
+The following assertion was thrown building LayoutBuilder:
+BoxConstraints has a negative minimum width.
+The offending constraints were:
+  BoxConstraints(w=-12.0, 0.0<=h<=Infinity; NOT NORMALIZED)
+
+The relevant error-causing widget was:
+  LayoutBuilder
+  LayoutBuilder:file:///D:/ChristZoneFrontEnd-front/ChristZoneFrontEnd-front/lib/presentation/screens/HomePage/homepage.dart:532:20
+
+When the exception was thrown, this was the stack:
+#0      BoxConstraints.debugAssertIsValid.<anonymous closure>.throwError (package:flutter/src/rendering/box.dart:554:9)
+#1      BoxConstraints.debugAssertIsValid.<anonymous closure> (package:flutter/src/rendering/box.dart:595:9)
+#2      BoxConstraints.debugAssertIsValid (package:flutter/src/rendering/box.dart:624:6)
+#3      new RenderConstrainedBox (package:flutter/src/rendering/proxy_box.dart:233:36)
+#4      SizedBox.createRenderObject (package:flutter/src/widgets/basic.dart:2819:12)
+#5      RenderObjectElement.mount (package:flutter/src/widgets/framework.dart:6814:52)
+#6      SingleChildRenderObjectElement.mount (package:flutter/src/widgets/framework.dart:7138:11)
+#7      Element.inflateWidget (package:flutter/src/widgets/framework.dart:4605:20)
+#8      MultiChildRenderObjectElement.inflateWidget (package:flutter/src/widgets/framework.dart:7288:36)
+#9      MultiChildRenderObjectElement.mount (package:flutter/src/widgets/framework.dart:7303:32)
+#10     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4605:20)
+#11     Element.updateChild (package:flutter/src/widgets/framework.dart:4077:18)
+#12     _LayoutBuilderElement._rebuildWithConstraints.updateChildCallback (package:flutter/src/widgets/layout_builder.dart:247:18)
+#13     BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3119:19)
+#14     _LayoutBuilderElement._rebuildWithConstraints (package:flutter/src/widgets/layout_builder.dart:270:12)
+#15     RenderAbstractLayoutBuilderMixin.layoutCallback (package:flutter/src/widgets/layout_builder.dart:333:38)
+#16     RenderObjectWithLayoutCallbackMixin.runLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:4319:33)
+#17     RenderObject.invokeLayoutCallback.<anonymous closure> (package:flutter/src/rendering/object.dart:3048:17)
+#18     PipelineOwner._enableMutationsToDirtySubtrees (package:flutter/src/rendering/object.dart:1224:15)
+#19     RenderObject.invokeLayoutCallback (package:flutter/src/rendering/object.dart:3047:14)
+#20     RenderObjectWithLayoutCallbackMixin.runLayoutCallback (package:flutter/src/rendering/object.dart:4319:5)
+#21     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:447:5)
+#22     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#23     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:258:12)
+#24     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#25     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:65:11)
+#26     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:644:43)
+#27     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:679:12)
+#28     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#29     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:258:12)
+#30     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#31     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#32     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1554:11)
+#33     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#34     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#35     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#36     RenderConstrainedBox.performLayout (package:flutter/src/rendering/proxy_box.dart:310:14)
+#37     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#38     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:65:11)
+#39     RenderFlex._computeSizes (package:flutter/src/rendering/flex.dart:1229:28)
+#40     RenderFlex.performLayout (package:flutter/src/rendering/flex.dart:1321:32)
+#41     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#42     _RenderSingleChildViewport.performLayout (package:flutter/src/widgets/single_child_scroll_view.dart:500:14)
+#43     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#44     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#45     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#46     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#47     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#48     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#49     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#50     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#51     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#52     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#53     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#54     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#55     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#56     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#57     RenderCustomPaint.performLayout (package:flutter/src/rendering/custom_paint.dart:571:11)
+#58     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#59     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#60     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#61     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#62     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1554:11)
+#63     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#64     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:65:11)
+#65     RenderFlex._computeSizes (package:flutter/src/rendering/flex.dart:1267:26)
+#66     RenderFlex.performLayout (package:flutter/src/rendering/flex.dart:1321:32)
+#67     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#68     MultiChildLayoutDelegate.layoutChild (package:flutter/src/rendering/custom_layout.dart:180:12)
+#69     _ScaffoldLayout.performLayout (package:flutter/src/material/scaffold.dart:1110:7)
+#70     MultiChildLayoutDelegate._callPerformLayout (package:flutter/src/rendering/custom_layout.dart:246:7)
+#71     RenderCustomMultiChildLayoutBox.performLayout (package:flutter/src/rendering/custom_layout.dart:414:14)
+#72     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#73     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#74     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#75     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#76     _RenderCustomClip.performLayout (package:flutter/src/rendering/proxy_box.dart:1554:11)
+#77     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#78     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#79     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#80     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#81     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#82     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#83     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#84     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#85     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#86     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#87     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#88     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#89     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#90     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#91     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#92     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#93     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#94     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#95     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#96     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#97     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#98     RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#99     RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#100    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#101    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#102    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#103    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#104    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#105    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#106    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#107    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#108    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#109    RenderOffstage.performLayout (package:flutter/src/rendering/proxy_box.dart:3860:13)
+#110    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#111    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#112    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#113    _RenderTheaterMixin.layoutChild (package:flutter/src/widgets/overlay.dart:1125:13)
+#114    _RenderTheater.performLayout (package:flutter/src/widgets/overlay.dart:1490:9)
+#115    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#116    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#117    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#118    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#119    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#120    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#121    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#122    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#123    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#124    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#125    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#126    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#127    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#128    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#129    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#130    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#131    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#132    RenderProxyBoxMixin.performLayout (package:flutter/src/rendering/proxy_box.dart:116:18)
+#133    RenderObject.layout (package:flutter/src/rendering/object.dart:2929:7)
+#134    RenderView.performLayout (package:flutter/src/rendering/view.dart:291:12)
+#135    RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2777:7)
+#136    PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1175:18)
+#137    PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1188:15)
+#138    RendererBinding.drawFrame (package:flutter/src/rendering/binding.dart:692:23)
+#139    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1587:13)
+#140    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#141    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1433:15)
+#142    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1348:9)
+#143    SchedulerBinding.scheduleWarmUpFrame.<anonymous closure> (package:flutter/src/scheduler/binding.dart:1058:9)
+#144    PlatformDispatcher.scheduleWarmUpFrame.<anonymous closure> (dart:ui/platform_dispatcher.dart:930:16)
+#148    _RawReceivePort._handleMessage (dart:isolate-patch/isolate_patch.dart:192:12)
+(elided 3 frames from class _Timer and dart:async-patch)
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Another exception was thrown: BoxConstraints has a negative minimum width.
+Another exception was thrown: 'package:flutter/src/widgets/layout_builder.dart': Failed assertion: line 276 pos 12: 'slot == null': is not true.
+Another exception was thrown: RenderBox was not laid out: _RenderLayoutBuilder#f323b relayoutBoundary=up6 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderFlex#13a5a relayoutBoundary=up5 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderPadding#a2325 relayoutBoundary=up4 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderDecoratedBox#329f6 relayoutBoundary=up3 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderConstrainedBox#f2fa6 relayoutBoundary=up2 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderIgnorePointer#82522 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderSemanticsAnnotations#b7fbb NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderPointerListener#34f73 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderSemanticsGestureHandler#5d90a NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderPointerListener#eaf34 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: _RenderScrollSemantics#a558a NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderCustomPaint#96e43 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: _ImageFilterRenderObject#98296 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderClipRect#13a2b NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: RenderFlex#7e176 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT
+D/callGcSupression(22764): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])' on a null object reference
+D/ResourcesManagerExtImpl(22764): applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:0
+Another exception was thrown: RenderBox was not laid out: RenderClipRect#13a2b
+Another exception was thrown: RenderBox was not laid out: RenderConstrainedBox#f2fa6 relayoutBoundary=up2 NEEDS-PAINT
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT
+I/Choreographer(22764): Skipped 375 frames!  The application may be doing too much work on its main thread.
+E/OplusBracketLog(22764): [OplusViewMirrorManager] updateHostViewRootIfNeeded, not support android.view.ViewRootImpl@b461cfb
+I/WindowExtensionsImpl(22764): Initializing Window Extensions, vendor API level=6, activity embedding enabled=true
+I/SurfaceView(22764): 212409279 onAttachedToWindow
+D/FlutterRenderer(22764): Width is zero. 0,0
+D/ViewRootImplExtImpl(22764): wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=360, relayoutAsync=false, flags=0, newFlags=23592960, residentWS=false, title=com.example.christzone/com.example.christzone.MainActivity
+D/VRI[MainActivity](22764): relayoutWindow result, sizeChanged:true, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2400), mLastSurfaceSize:Point(0, 0), mWidth:-1, mHeight:-1, requestedWidth:1080, requestedHeight:2400, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2400] display=[0,0][1080,2400] parentFrame=[0,0][0,0]}, relayoutAsync:false, mSyncSeqId:0
+W/VRI[MainActivity](22764): updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(0, 0), format:-3, blastBufferQueue:null
+D/BufferQueueConsumer(22764): [](id:58ec00000000,api:0,p:-1,c:22764) connect: controlledByApp=false
+D/libMEOW (22764): meow new tls: 0xb400007cf315fc80
+D/libMEOW (22764): applied 0 plugin for [com.example.christzone].
+D/FlutterJNI(22764): Sending viewport metrics to the engine.
+D/BufferQueueConsumer(22764): [](id:58ec00000001,api:0,p:-1,c:22764) connect: controlledByApp=false
+I/SurfaceView(22764): 212409279 visibleChanged -- surfaceCreated 
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 38
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 0
+E/mple.christzone(22764): Invalid base format! req_base_format = 0x0, req_format = 0x38
+E/mali_gralloc(22764): ERROR: Unrecognized and/or unsupported format 0x38 and usage 0xb00
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 3b
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 0
+E/mple.christzone(22764): Invalid base format! req_base_format = 0x0, req_format = 0x3b
+E/mali_gralloc(22764): ERROR: Unrecognized and/or unsupported format 0x3b and usage 0xb00
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 38
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 0
+E/mple.christzone(22764): Invalid base format! req_base_format = 0x0, req_format = 0x38
+E/mali_gralloc(22764): ERROR: Unrecognized and/or unsupported format 0x38 and usage 0xb00
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 3b
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 0
+E/mple.christzone(22764): Invalid base format! req_base_format = 0x0, req_format = 0x3b
+E/mali_gralloc(22764): ERROR: Unrecognized and/or unsupported format 0x3b and usage 0xb00
+D/MAGT_SYNC_FRAME(22764): MAGT Sync: MAGT is not supported. Disabling Sync.
+W/libc    (22764): Access denied finding property "ro.vendor.mbrain.mode"
+D/mple.christzone(22764): Can't load libmbrainSDK
+I/mple.christzone(22764): Compiler allocated 7010KB to compile void android.view.ViewRootImpl.performTraversals()
+D/SurfaceView(22764): 212409279 handleSyncNoBuffer
+W/VRI[MainActivity](22764): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+D/ViewRootImplExtImpl(22764): setMaxDequeuedBufferCount: 2
+I/DynamicFramerate [FRTCConfigManager](22764): initFrameRateConfig: 
+I/DynamicFramerate [FRTCConfigManager](22764): 	levels: [120, 60]
+I/DynamicFramerate [FRTCConfigManager](22764): 	thresholds: [200]
+I/DynamicFramerate [FRTCConfigManager](22764): FRTCConfigManager: FRTC_CAPABILITY = 120, package name = com.example.christzone, WINDOW_ANIMATION_SPEED_RATE = 10, SCROLL_ANIMATION_SPEED_RATE = 20, PACKAGE_ENABLE = false
+I/DynamicFramerate [DynamicFrameRateController](22764): init info: mPackageName = com.example.christzone, mIsEnabled = false
+Another exception was thrown: 'package:flutter/src/widgets/framework.dart': Failed assertion: line 6441 pos 14: '() {
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#7e176 relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+I/GrallocExtra(22764): gralloc_extra_query:is_SW3D 0
+D/BLASTBufferQueue(22764): [SurfaceView[com.example.christzone/com.example.christzone.MainActivity]#1](f:0,a:1) acquireNextBufferLocked size=1080x2400 mFrameNumber=1 applyTransaction=true mTimestamp=15897460226793(auto) mPendingTransactions.size=0 graphicBufferId=97770635526154 transform=0
+W/libc    (22764): Access denied finding property "ro.vendor.mbrain.mode"
+D/mple.christzone(22764): Can't load libmbrainSDK
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT
+D/SurfaceView(22764): 212409279 finishedDrawing
+D/SurfaceView(22764): 212409279 performDrawFinished mAttachedToWindow true
+D/callGcSupression(22764): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])' on a null object reference
+D/ScrollOptim [SceneManager](22764): updateCurrentActivity: mCurrentActivityName=null, isOptEnable=true, isAnimAheadEnable=true, isFrameInsertEnable=true, InsertNum=1, isEnabledForScrollChanged=false
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#7e176 relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+D/VRI[MainActivity](22764): visibilityChanged oldVisibility=true newVisibility=false
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+D/callGcSupression(22764): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])' on a null object reference
+D/VRI[MainActivity](22764): setWindowStopped stopped:true
+I/SurfaceView(22764): 212409279 surfaceDestroyed
+D/BLASTBufferQueue(22764): [SurfaceView[com.example.christzone/com.example.christzone.MainActivity]#1](f:0,a:4) destructor()
+D/BufferQueueConsumer(22764): [SurfaceView[com.example.christzone/com.example.christzone.MainActivity]#1(BLAST Consumer)1](id:58ec00000001,api:0,p:-1,c:22764) disconnect
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+D/callGcSupression(22764): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])' on a null object reference
+D/VRI[MainActivity](22764): setWindowStopped stopped:false
+D/ScrollOptim [SceneManager](22764): updateCurrentActivity: mCurrentActivityName=com.example.christzone.MainActivity, isOptEnable=true, isAnimAheadEnable=true, isFrameInsertEnable=true, InsertNum=1, isEnabledForScrollChanged=false
+D/ActivityThread(22764): ComponentInfo{com.example.christzone/com.example.christzone.MainActivity} checkFinished=false 2
+D/ResourcesManagerExtImpl(22764): applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:0
+I/Choreographer(22764): Skipped 62 frames!  The application may be doing too much work on its main thread.
+D/ViewRootImplExtImpl(22764): wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=360, relayoutAsync=false, flags=0, newFlags=23592960, residentWS=false, title=com.example.christzone/com.example.christzone.MainActivity
+D/VRI[MainActivity](22764): relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2400), mLastSurfaceSize:Point(1080, 2400), mWidth:1080, mHeight:2400, requestedWidth:1080, requestedHeight:2400, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2400] display=[0,0][1080,2400] parentFrame=[0,0][0,0]}, relayoutAsync:false, mSyncSeqId:0
+W/VRI[MainActivity](22764): updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(1080, 2400), format:-3, blastBufferQueue:null
+D/BufferQueueConsumer(22764): [](id:58ec00000002,api:0,p:-1,c:22764) connect: controlledByApp=false
+D/FlutterJNI(22764): Sending viewport metrics to the engine.
+D/BLASTBufferQueue(22764): [VRI[MainActivity][com.example.christzone/com.example.christzone.MainActivity]#0](f:0,a:0) destructor()
+D/BufferQueueConsumer(22764): [VRI[MainActivity][com.example.christzone/com.example.christzone.MainActivity]#0(BLAST Consumer)0](id:58ec00000000,api:0,p:-1,c:22764) disconnect
+D/BufferQueueConsumer(22764): [](id:58ec00000003,api:0,p:-1,c:22764) connect: controlledByApp=false
+I/SurfaceView(22764): 212409279 visibleChanged -- surfaceCreated 
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 38
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 0
+E/mple.christzone(22764): Invalid base format! req_base_format = 0x0, req_format = 0x38
+E/mali_gralloc(22764): ERROR: Unrecognized and/or unsupported format 0x38 and usage 0xb00
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 3b
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 0
+E/mple.christzone(22764): Invalid base format! req_base_format = 0x0, req_format = 0x3b
+E/mali_gralloc(22764): ERROR: Unrecognized and/or unsupported format 0x3b and usage 0xb00
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 38
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 0
+E/mple.christzone(22764): Invalid base format! req_base_format = 0x0, req_format = 0x38
+E/mali_gralloc(22764): ERROR: Unrecognized and/or unsupported format 0x38 and usage 0xb00
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 3b
+E/mali_gralloc(22764): ERROR: Format allocation info not found for format: 0
+E/mple.christzone(22764): Invalid base format! req_base_format = 0x0, req_format = 0x3b
+E/mali_gralloc(22764): ERROR: Unrecognized and/or unsupported format 0x3b and usage 0xb00
+D/SurfaceView(22764): 212409279 handleSyncNoBuffer
+W/VRI[MainActivity](22764): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+D/ViewRootImplExtImpl(22764): setMaxDequeuedBufferCount: 2
+D/WindowLayoutComponentImpl(22764): app addWindowLayoutInfoListener activity:com.example.christzone.MainActivity@eb13a39 consumer :androidx.window.layout.adapter.extensions.MulticastConsumer@da422a8
+D/BLASTBufferQueue(22764): [SurfaceView[com.example.christzone/com.example.christzone.MainActivity]#3](f:0,a:1) acquireNextBufferLocked size=1080x2400 mFrameNumber=1 applyTransaction=true mTimestamp=15898093715101(auto) mPendingTransactions.size=0 graphicBufferId=97770635526172 transform=0
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+W/VRI[MainActivity](22764): performTraversals: cancelAndRedraw, mLastPerformTraversalsSkipDrawReasonpredraw_io.flutter.embedding.android.FlutterActivityAndFragmentDelegate$2
+D/SurfaceView(22764): 212409279 finishedDrawing
+D/SurfaceView(22764): 212409279 performDrawFinished mAttachedToWindow true
+D/FlutterJNI(22764): Sending viewport metrics to the engine.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+I/SurfaceControl(22764):  setExtendedRangeBrightness sc=Surface(name=com.example.christzone/com.example.christzone.MainActivity)/@0x18c08a7,currentBufferRatio=1.0,desiredRatio=1.0
+D/SurfaceView(22764): 212409279 dispatchDraw mDrawFinished true isAboveParent false (mPrivateFlags & PFLAG_SKIP_DRAW) 128
+D/SurfaceView(22764): 212409279 clearSurfaceViewPort mCornerRadius 0.0
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+D/BLASTBufferQueue(22764): [VRI[MainActivity][com.example.christzone/com.example.christzone.MainActivity]#2](f:0,a:1) acquireNextBufferLocked size=1080x2400 mFrameNumber=1 applyTransaction=true mTimestamp=15898236290562(auto) mPendingTransactions.size=0 graphicBufferId=97770635526180 transform=0
+D/VRI[MainActivity](22764): Received frameCommittedCallback lastAttemptedDrawFrameNum=1 didProduceBuffer=true syncBuffer=false
+D/VRI[MainActivity](22764): draw finished. seqId=0
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+D/VRI[MainActivity](22764): onFocusEvent true
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 4329 pos 14: 'debugNeedsLayout': is not true.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#7e176 relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: BoxConstraints has a negative minimum width.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT
+Another exception was thrown: Duplicate GlobalKey detected in widget tree.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#7e176 relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: BoxConstraints has a negative minimum width.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+D/callGcSupression(22764): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])' on a null object reference
+W/VRI[MainActivity](22764): handleResized abandoned!
+D/OplusScrollToTopManager(22764): com.example.christzone/com.example.christzone.MainActivity,This com.android.internal.policy.DecorView{1a541df V.E...... R....... 0,0-1080,2400 aid=0 alpha=1.0 viewInfo = }[MainActivity] change focus to true
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: Cannot hit test a render box that has never been laid out.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+D/OplusInputMethodManagerInternal(22764): get inputMethodManager extension: com.android.internal.view.IInputMethodManager$Stub$Proxy@40ee6ec
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+I/ScrollIdentify(22764): on fling
+D/ViewRootImplExtImpl(22764): the up motion event handled by client, just return
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: Cannot hit test a render box that has never been laid out.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+I/VelocityTracker(22764): LSQ2 speed rezero
+I/VelocityTracker(22764): LSQ2 speed rezero
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+I/ScrollIdentify(22764): on fling
+D/ViewRootImplExtImpl(22764): the up motion event handled by client, just return
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+I/mple.christzone(22764): Background concurrent mark compact GC freed 9567KB AllocSpace bytes, 7(268KB) LOS objects, 69% free, 2714KB/8858KB, paused 215us,11.365ms total 198.131ms
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+I/flutter (22764): [GET CART] Status: 200
+I/flutter (22764): [GET CART] Body: {"message":"Cart items retrieved successfully.","total_items":0,"total_quantity":0,"total_amount":"0","data":[]}
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#7e176 relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT
+Another exception was thrown: Cannot hit test a render box that has never been laid out.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+I/VelocityTracker(22764): LSQ2 speed rezero
+I/VelocityTracker(22764): LSQ2 speed rezero
+I/VelocityTracker(22764): LSQ2 speed rezero
+I/VelocityTracker(22764): LSQ2 speed rezero
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+D/ViewRootImplExtImpl(22764): the up motion event handled by client, just return
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: Cannot hit test a render box that has never been laid out.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+I/ScrollIdentify(22764): on fling
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+D/ViewRootImplExtImpl(22764): the up motion event handled by client, just return
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: Cannot hit test a render box that has never been laid out.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+D/ProfileInstaller(22764): Installing profile for com.example.christzone
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#7e176 relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: BoxConstraints has a negative minimum width.
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+D/ViewRootImplExtImpl(22764): the up motion event handled by client, just return
+Another exception was thrown: RenderBox was not laid out: _RenderSingleChildViewport#b7faf NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+D/callGcSupression(22764): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])' on a null object reference
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+D/VRI[MainActivity](22764): onFocusEvent false
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT NEEDS-COMPOSITING-BITS-UPDATE
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+D/callGcSupression(22764): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[])' on a null object reference
+D/ScrollOptim [SceneManager](22764): updateCurrentActivity: mCurrentActivityName=null, isOptEnable=true, isAnimAheadEnable=true, isFrameInsertEnable=true, InsertNum=1, isEnabledForScrollChanged=false
+D/VRI[MainActivity](22764): setWindowStopped stopped:true
+I/SurfaceView(22764): 212409279 surfaceDestroyed
+D/BLASTBufferQueue(22764): [SurfaceView[com.example.christzone/com.example.christzone.MainActivity]#3](f:0,a:1) destructor()
+D/BufferQueueConsumer(22764): [SurfaceView[com.example.christzone/com.example.christzone.MainActivity]#3(BLAST Consumer)3](id:58ec00000003,api:0,p:-1,c:22764) disconnect
+D/OplusScrollToTopManager(22764): com.example.christzone/com.example.christzone.MainActivity,This com.android.internal.policy.DecorView{1a541df I.E...... R.....ID 0,0-1080,2400 aid=0 alpha=1.0 viewInfo = }[MainActivity] change focus to false
+Another exception was thrown: 'package:flutter/src/rendering/object.dart': Failed assertion: line 2863 pos 12: '!_debugDoingThisLayout': is not true.
+Another exception was thrown: RenderBox was not laid out: RenderFlex#f2a2d relayoutBoundary=up1 NEEDS-PAINT
+I/Choreographer(22764): Skipped 90 frames!  The application may be doing too much work on its main thread.
+D/HWUI    (22764): RenderProxy::destroy: this=0xb400007da48f4f00, mContext=0xb400007cf3093980
+D/HWUI    (22764): SkiaOpenGLPipeline::setSurface: this=0xb400007e0164dc80, surface=NULL
+D/BLASTBufferQueue(22764): [VRI[MainActivity][com.example.christzone/com.example.christzone.MainActivity]#2](f:0,a:1) destructor()
+D/BufferQueueConsumer(22764): [VRI[MainActivity][com.example.christzone/com.example.christzone.MainActivity]#2(BLAST Consumer)2](id:58ec00000002,api:0,p:-1,c:22764) disconnect
+D/ViewRootImplExtImpl(22764): wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=360, relayoutAsync=false, flags=0, newFlags=23592960, residentWS=false, title=com.example.christzone/com.example.christzone.MainActivity
+D/VRI[MainActivity](22764): relayoutWindow result, sizeChanged:false, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2400), mLastSurfaceSize:Point(1080, 2400), mWidth:1080, mHeight:2400, requestedWidth:1080, requestedHeight:2400, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:false, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2400] display=[0,0][1080,2400] parentFrame=[0,0][0,0]}, relayoutAsync:false, mSyncSeqId:0
+D/VRI[MainActivity](22764): dispatchAppVisibility visible:false
+
+Lost connection to device.
+Terminate batch job (Y/N)? 
+^C

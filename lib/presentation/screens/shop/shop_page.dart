@@ -66,7 +66,6 @@ class _ShopPageState extends State<ShopPage> {
 
   Future<void> _loadShopData() async {
     await _shopController.loadShopData();
-
     if (!mounted) return;
 
     final requestedCategory = widget.initialCategory.trim();

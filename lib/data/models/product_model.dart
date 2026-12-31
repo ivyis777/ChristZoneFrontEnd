@@ -123,6 +123,7 @@ class ProductModel {
             ''
       ).toString(),
 
+
       imageUrl: primaryImage ??
           (imageList.isNotEmpty ? imageList.first : null),
 

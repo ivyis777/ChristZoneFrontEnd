@@ -797,17 +797,42 @@ void _message(String message, {bool success = false}) {
         children: [
           _tagPill(product.isFeatured ? 'FEATURED PRODUCT' : 'CHRIST ZONE', light: true),
           const SizedBox(height: 15),
+          // Text(
+          //   product.name,
+          //   style: const TextStyle(
+          //     color: deepBurgundy,
+          //     fontSize: 32,
+          //     height: 1.13,
+          //     fontWeight: FontWeight.w900,
+          //     letterSpacing: -.5,
+          //   ),
+          // ),
+          // const SizedBox(height: 13),
+
+
           Text(
-            product.name,
-            style: const TextStyle(
-              color: deepBurgundy,
-              fontSize: 32,
-              height: 1.13,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -.5,
-            ),
-          ),
-          const SizedBox(height: 13),
+  product.name,
+  style: const TextStyle(
+    color: deepBurgundy,
+    fontSize: 32,
+    height: 1.13,
+    fontWeight: FontWeight.w900,
+    letterSpacing: -.5,
+  ),
+),
+
+const SizedBox(height: 8),
+
+const Text(
+  'Bible Verse',
+  style: TextStyle(
+    color: burgundy,
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+  ),
+),
+
+const SizedBox(height: 13),
         
 if (product.isCustomizable == true)
   const Text(
@@ -857,6 +882,7 @@ else
             style: const TextStyle(color: muted, fontSize: 13, height: 1.85),
           ),
           const SizedBox(height: 26),
+
           if (product.isCustomizable != true) ...[
             _sectionTitle('AVAILABLE VARIANTS', 'Choose your variant'),
             const SizedBox(height: 13),
